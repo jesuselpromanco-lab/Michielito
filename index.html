@@ -3,42 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Michielito</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #f5efe6;
-      color: #3b2f2f;
-      font-family: Georgia, "Times New Roman", serif;
-      text-align: center;
-      padding: 2rem;
-    }
-    .card {
-      max-width: 480px;
-      padding: 2.5rem 2rem;
-      border: 1px solid #c9b79c;
-      background: #fbf7f0;
-      box-shadow: 0 8px 24px rgba(59, 47, 47, 0.08);
-    }
-    h1 {
-      margin: 0 0 0.75rem;
-      font-size: 2.2rem;
-      letter-spacing: 0.04em;
-    }
-    p {
-      margin: 0;
-      color: #6b5b4d;
-      line-height: 1.6;
-    }
-  </style>
+  <title>Michielito — Cargando nuestro mundo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='4' height='4' fill='%23d88c8c'/%3E%3Crect x='10' y='3' width='4' height='4' fill='%23d88c8c'/%3E%3Crect x='1' y='5' width='14' height='4' fill='%23e4a4a4'/%3E%3Crect x='3' y='9' width='10' height='3' fill='%23d88c8c'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23c47474'/%3E%3Crect x='7' y='14' width='2' height='1' fill='%23c47474'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="card">
-    <h1>Michielito</h1>
-    <p>Sitio en construcción. Esperando instrucciones para comenzar.</p>
+  <!-- Fondo pastel vintage con textura de papel y marco botánico -->
+  <div class="vintage-backdrop" aria-hidden="true">
+    <div class="paper-grain"></div>
+    <div class="vintage-vignette"></div>
+    <div class="vintage-frame">
+      <span class="corner-ornament tl"></span>
+      <span class="corner-ornament tr"></span>
+      <span class="corner-ornament bl"></span>
+      <span class="corner-ornament br"></span>
+    </div>
+  </div>
+
+  <!-- Partículas de pétalos y polvo dorado vintage -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Jardín botánico animado (flores vintage sin fondo) -->
+  <div id="floral-garden" class="floral-garden" aria-hidden="true">
+    <div class="flower-parallax" data-depth="0.028">
+      <div class="flower-item flower-tl-rose">
+        <img src="assets/flowers/flower-rosa-centifolia.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.018">
+      <div class="flower-item flower-tl-heather">
+        <img src="assets/flowers/flower-heather.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.025">
+      <div class="flower-item flower-tr-rose">
+        <img src="assets/flowers/flower-rosa-regalis.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.032">
+      <div class="flower-item flower-bl-rose">
+        <img src="assets/flowers/flower-rosa-pontiana.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.020">
+      <div class="flower-item flower-bl-heather">
+        <img src="assets/flowers/flower-heather.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.036">
+      <div class="flower-item flower-br-hero">
+        <img src="assets/flowers/rose-dusty.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.022">
+      <div class="flower-item flower-mid-left">
+        <img src="assets/flowers/rose-dusty.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="flower-parallax" data-depth="0.024">
+      <div class="flower-item flower-mid-right">
+        <img src="assets/flowers/flower-rosa-centifolia.png" alt="" draggable="false" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Escena principal -->
+  <main class="stage">
+    <!-- 1. Pantalla de carga estilo Minecraft -->
+    <section id="loader-screen" class="loader-screen is-active" aria-live="polite">
+      <div class="mc-world-box">
+        <div class="mc-chunk-frame">
+          <canvas id="mc-chunks" width="144" height="144" aria-label="Animación de generación de mundo Minecraft"></canvas>
+        </div>
+
+        <h1 class="mc-title">
+          Cargando nuestro mundo<span id="mc-dots" class="mc-dots">...</span>
+        </h1>
+
+        <p id="mc-status" class="mc-status">Generando terreno pastel...</p>
+
+        <div class="mc-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mc-progressbar">
+          <div class="mc-progress-track">
+            <div id="mc-progress-fill" class="mc-progress-fill"></div>
+          </div>
+          <span id="mc-percent" class="mc-percent">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Vista de bienvenida tras completar la carga (lista para futuras secciones) -->
+    <section id="world-welcome" class="world-welcome" aria-hidden="true">
+      <div class="heirloom-card">
+        <div class="pixel-heart" aria-hidden="true"></div>
+        <p class="heirloom-eyebrow">Bienvenido a</p>
+        <h2 class="heirloom-title">Nuestro Mundo</h2>
+        <p class="heirloom-subtitle">
+          Un rincón hecho a mano para nosotros.<br />
+          Pronto florecerán aquí nuestros recuerdos.
+        </p>
+        <button id="replay-loader" class="mc-btn" type="button">
+          Repetir animación
+        </button>
+      </div>
+    </section>
   </main>
+
+  <script src="app.js"></script>
 </body>
 </html>

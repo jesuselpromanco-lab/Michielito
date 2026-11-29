@@ -1,0 +1,542 @@
+:root {
+  --bg-cream: #fbf4eb;
+  --bg-blush: #f5e2dc;
+  --bg-sage: #eaeade;
+  --ink-brown: #4b3834;
+  --ink-muted: #7b635c;
+  --rose-dusty: #cfa09a;
+  --rose-deep: #a86f6a;
+  --sage-accent: #95a38c;
+  --gold-vintage: #c9ab81;
+
+  --font-mc: "Minecraft", "Silkscreen", "Press Start 2P", monospace;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-cream);
+  color: var(--ink-brown);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Fondo pastel vintage ---------- */
+.vintage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(244, 211, 206, 0.72) 0%, transparent 48%),
+    radial-gradient(circle at 84% 18%, rgba(226, 232, 214, 0.72) 0%, transparent 46%),
+    radial-gradient(circle at 80% 82%, rgba(242, 206, 198, 0.75) 0%, transparent 52%),
+    radial-gradient(circle at 16% 85%, rgba(235, 224, 204, 0.8) 0%, transparent 50%),
+    linear-gradient(145deg, var(--bg-cream) 0%, var(--bg-blush) 52%, var(--bg-sage) 100%);
+}
+
+/* Textura sutil de papel antiguo via SVG data-URI */
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+}
+
+.vintage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 130px rgba(132, 97, 84, 0.22);
+}
+
+.vintage-frame {
+  position: absolute;
+  inset: clamp(12px, 2.2vw, 26px);
+  border: 1px solid rgba(168, 127, 114, 0.34);
+  pointer-events: none;
+}
+
+.vintage-frame::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(168, 127, 114, 0.24);
+}
+
+.corner-ornament {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(168, 127, 114, 0.55);
+  border-style: solid;
+}
+.corner-ornament.tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+.corner-ornament.tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+.corner-ornament.bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+.corner-ornament.br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+/* ---------- Canvas de pétalos flotantes ---------- */
+#petals-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- Jardín de flores vintage animadas ---------- */
+.floral-garden {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.flower-parallax {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.flower-item {
+  position: absolute;
+  transform-origin: bottom center;
+  will-change: transform;
+  filter:
+    sepia(0.10)
+    saturate(0.92)
+    drop-shadow(0 14px 20px rgba(90, 62, 56, 0.14));
+}
+
+.flower-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Posiciones y animaciones orgánicas independientes */
+.flower-br-hero {
+  right: -2vw;
+  bottom: -4vh;
+  width: clamp(200px, 27vw, 390px);
+  animation: swayRight 7.8s ease-in-out infinite;
+}
+
+.flower-bl-rose {
+  left: -3vw;
+  bottom: -4vh;
+  width: clamp(190px, 24vw, 350px);
+  animation: swayLeft 8.6s ease-in-out infinite -1.5s;
+}
+
+.flower-bl-heather {
+  left: clamp(8vw, 13vw, 16vw);
+  bottom: -5vh;
+  width: clamp(95px, 11vw, 165px);
+  opacity: 0.92;
+  animation: swayGentle 6.4s ease-in-out infinite -3.2s;
+}
+
+.flower-tl-rose {
+  left: -3.5vw;
+  top: -7vh;
+  width: clamp(175px, 22vw, 315px);
+  transform-origin: center center;
+  animation: swayHangLeft 9.2s ease-in-out infinite -2.1s;
+}
+
+.flower-tl-heather {
+  left: clamp(10vw, 13vw, 16vw);
+  top: -8vh;
+  width: clamp(88px, 10vw, 145px);
+  opacity: 0.86;
+  transform-origin: center center;
+  animation: swayHangLeft 7.1s ease-in-out infinite -4.4s;
+}
+
+.flower-tr-rose {
+  right: -3.5vw;
+  top: -7vh;
+  width: clamp(180px, 22vw, 325px);
+  transform-origin: center center;
+  animation: swayHangRight 8.9s ease-in-out infinite -0.8s;
+}
+
+.flower-mid-left {
+  left: -4.5vw;
+  top: 34vh;
+  width: clamp(115px, 13vw, 195px);
+  opacity: 0.72;
+  animation: swayLeft 10.4s ease-in-out infinite -5.1s;
+}
+
+.flower-mid-right {
+  right: -4vw;
+  top: 30vh;
+  width: clamp(120px, 13vw, 200px);
+  opacity: 0.72;
+  animation: swayRight 9.7s ease-in-out infinite -2.7s;
+}
+
+@keyframes swayRight {
+  0%, 100% { transform: rotate(-2.2deg) translateY(0px) scale(1); }
+  50%      { transform: rotate(2.6deg) translateY(-6px) scale(1.015); }
+}
+
+@keyframes swayLeft {
+  0%, 100% { transform: rotate(2.2deg) translateY(0px) scale(1); }
+  50%      { transform: rotate(-2.8deg) translateY(-5px) scale(1.015); }
+}
+
+@keyframes swayGentle {
+  0%, 100% { transform: rotate(-3deg) translateX(-2px); }
+  50%      { transform: rotate(3.2deg) translateX(4px) translateY(-4px); }
+}
+
+@keyframes swayHangLeft {
+  0%, 100% { transform: rotate(172deg) scaleX(-1) translateY(0px); }
+  50%      { transform: rotate(177deg) scaleX(-1) translateY(5px); }
+}
+
+@keyframes swayHangRight {
+  0%, 100% { transform: rotate(-172deg) translateY(0px); }
+  50%      { transform: rotate(-177deg) translateY(5px); }
+}
+
+/* ---------- Escena central ---------- */
+.stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+/* ---------- Pantalla de carga Minecraft ---------- */
+.loader-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.97);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.loader-screen.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.mc-world-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.25rem, 3vw, 2.25rem);
+  background: rgba(252, 246, 239, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 3px solid #8c7066;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 250, 245, 0.85),
+    0 18px 42px rgba(96, 65, 58, 0.16);
+}
+
+/* Cuadro clásico de chunks de Minecraft */
+.mc-chunk-frame {
+  padding: 8px;
+  background: #e9ddd2;
+  border: 3px solid #6e564e;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.7),
+    inset -2px -2px 0 rgba(105, 80, 72, 0.35),
+    0 8px 18px rgba(75, 56, 52, 0.14);
+  margin-bottom: 1.4rem;
+}
+
+#mc-chunks {
+  display: block;
+  width: clamp(128px, 22vw, 176px);
+  height: clamp(128px, 22vw, 176px);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #dfd3c7;
+}
+
+.mc-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-mc);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.7vw, 1.7rem);
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: #fffaf4;
+  -webkit-text-stroke: 0.8px #5d433d;
+  text-shadow:
+    2px 2px 0 #70524b,
+    3px 3px 0 rgba(75, 56, 52, 0.45);
+}
+
+.mc-dots {
+  display: inline-block;
+  min-width: 2.2ch;
+  text-align: left;
+}
+
+.mc-status {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-mc);
+  font-size: clamp(0.7rem, 1.5vw, 0.88rem);
+  letter-spacing: 0.03em;
+  color: #6f5650;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.8);
+  min-height: 1.4em;
+}
+
+/* Barra de progreso estilo Minecraft XP / Loading */
+.mc-progress-wrap {
+  width: min(100%, 380px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mc-progress-track {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  background: #4e3b37;
+  border: 3px solid #2e201d;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.6);
+  padding: 2px;
+  overflow: hidden;
+}
+
+/* Divisiones de segmentos estilo barra XP de Minecraft */
+.mc-progress-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 18px,
+    rgba(46, 32, 29, 0.35) 18px,
+    rgba(46, 32, 29, 0.35) 20px
+  );
+  pointer-events: none;
+}
+
+.mc-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #f2b8b5 0%,
+    #df9895 45%,
+    #c67b78 100%
+  );
+  box-shadow: inset 0 2px 0 rgba(255, 245, 245, 0.55);
+  transition: width 0.12s steps(6, end);
+}
+
+.mc-percent {
+  font-family: var(--font-mc);
+  font-size: clamp(0.85rem, 1.8vw, 1rem);
+  color: #664c46;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- Tarjeta de bienvenida post-carga ---------- */
+.world-welcome {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.98);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.world-welcome.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.heirloom-card {
+  max-width: 480px;
+  width: 100%;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3.5vw, 2.5rem);
+  text-align: center;
+  background: rgba(253, 248, 242, 0.78);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  border: 1px solid rgba(168, 127, 114, 0.45);
+  box-shadow:
+    inset 0 0 0 6px rgba(255, 252, 248, 0.6),
+    inset 0 0 0 7px rgba(168, 127, 114, 0.22),
+    0 20px 45px rgba(96, 65, 58, 0.14);
+}
+
+/* Corazón pixel art */
+.pixel-heart {
+  width: 28px;
+  height: 24px;
+  margin: 0 auto 1.1rem;
+  position: relative;
+  background: transparent;
+  image-rendering: pixelated;
+  animation: heartPulse 2.2s ease-in-out infinite;
+}
+
+.pixel-heart::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  box-shadow:
+    4px 0 #d58886, 8px 0 #d58886, 16px 0 #d58886, 20px 0 #d58886,
+    0 4px #d58886, 4px 4px #ebaaa8, 8px 4px #e29997, 12px 4px #d58886, 16px 4px #ebaaa8, 20px 4px #e29997, 24px 4px #d58886,
+    0 8px #d58886, 4px 8px #ebaaa8, 8px 8px #e29997, 12px 8px #e29997, 16px 8px #e29997, 20px 8px #d58886, 24px 8px #c47371,
+    4px 12px #d58886, 8px 12px #e29997, 12px 12px #d58886, 16px 12px #d58886, 20px 12px #c47371,
+    8px 16px #c47371, 12px 16px #d58886, 16px 16px #c47371,
+    12px 20px #b2615f;
+}
+
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
+}
+
+.heirloom-eyebrow {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mc);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rose-deep);
+}
+
+.heirloom-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5vw, 3.1rem);
+  color: var(--ink-brown);
+  line-height: 1.1;
+}
+
+.heirloom-subtitle {
+  margin: 0 0 1.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.mc-btn {
+  cursor: pointer;
+  font-family: var(--font-mc);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  padding: 0.7rem 1.25rem;
+  color: #fffaf4;
+  background: #b87e79;
+  border: 2px solid #6b4946;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 244, 240, 0.45),
+    inset -2px -2px 0 rgba(88, 55, 52, 0.35),
+    0 4px 10px rgba(88, 55, 52, 0.14);
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.mc-btn:hover {
+  background: #c78d88;
+  transform: translateY(-1px);
+}
+
+.mc-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Ajustes móviles ---------- */
+@media (max-width: 640px) {
+  .flower-mid-left,
+  .flower-mid-right {
+    display: none;
+  }
+
+  .flower-br-hero {
+    right: -10vw;
+    bottom: -5vh;
+    width: 56vw;
+  }
+
+  .flower-bl-rose {
+    left: -12vw;
+    bottom: -5vh;
+    width: 52vw;
+  }
+
+  .flower-bl-heather {
+    left: 22vw;
+    bottom: -6vh;
+    width: 22vw;
+  }
+
+  .flower-tl-rose {
+    left: -10vw;
+    top: -5vh;
+    width: 48vw;
+  }
+
+  .flower-tl-heather {
+    display: none;
+  }
+
+  .flower-tr-rose {
+    right: -10vw;
+    top: -5vh;
+    width: 48vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flower-item,
+  .pixel-heart {
+    animation: none;
+  }
+}
