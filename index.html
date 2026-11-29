@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Michielito — Cargando nuestro mundo</title>
+  <title>Michielito — Nuestro Mundo</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='4' height='4' fill='%23d88c8c'/%3E%3Crect x='10' y='3' width='4' height='4' fill='%23d88c8c'/%3E%3Crect x='1' y='5' width='14' height='4' fill='%23e4a4a4'/%3E%3Crect x='3' y='9' width='10' height='3' fill='%23d88c8c'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23c47474'/%3E%3Crect x='7' y='14' width='2' height='1' fill='%23c47474'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="is-loading">
   <!-- Fondo pastel vintage con textura de papel y marco botánico -->
   <div class="vintage-backdrop" aria-hidden="true">
     <div class="paper-grain"></div>
@@ -104,22 +104,109 @@
       </div>
     </section>
 
-    <!-- 2. Vista de bienvenida tras completar la carga (lista para futuras secciones) -->
-    <section id="world-welcome" class="world-welcome" aria-hidden="true">
-      <div class="heirloom-card">
+    <!-- 2. Álbum de fotos vintage tras completar la carga -->
+    <section id="album-screen" class="album-screen" aria-hidden="true">
+      <header class="album-header">
         <div class="pixel-heart" aria-hidden="true"></div>
-        <p class="heirloom-eyebrow">Bienvenido a</p>
-        <h2 class="heirloom-title">Nuestro Mundo</h2>
-        <p class="heirloom-subtitle">
-          Un rincón hecho a mano para nosotros.<br />
-          Pronto florecerán aquí nuestros recuerdos.
+        <p class="album-eyebrow">Nuestro Mundo · Michielito</p>
+        <h2 class="album-title">Álbum de Nuestros Recuerdos</h2>
+        <p class="album-intro">
+          “Hay momentos que no caben en el tiempo, por eso los guardo aquí contigo.”
         </p>
-        <button id="replay-loader" class="mc-btn" type="button">
-          Repetir animación
-        </button>
+
+        <div class="album-toolbar" role="toolbar" aria-label="Controles del álbum">
+          <div class="view-tabs" role="tablist">
+            <button id="tab-book" class="tab-btn is-active" type="button" role="tab" aria-selected="true">
+              Libro de recuerdos
+            </button>
+            <button id="tab-grid" class="tab-btn" type="button" role="tab" aria-selected="false">
+              Mural Polaroid
+            </button>
+          </div>
+          <button id="replay-loader" class="mc-btn mc-btn-small" type="button" title="Volver a ver la carga de Minecraft">
+            Repetir carga
+          </button>
+        </div>
+      </header>
+
+      <!-- Vista 1: Libro interactivo con paso de página animado -->
+      <div id="book-view" class="book-view is-active">
+        <div id="book-spread" class="book-spread">
+          <div class="book-spine" aria-hidden="true"></div>
+
+          <!-- Página izquierda: Fotografía estilo Polaroid vintage -->
+          <div class="book-page book-page-left">
+            <button id="book-photo-btn" class="polaroid-frame" type="button" aria-label="Ampliar fotografía">
+              <span class="washi-tape tape-left" aria-hidden="true"></span>
+              <span class="washi-tape tape-right" aria-hidden="true"></span>
+              <div class="photo-corners" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="polaroid-photo-wrap">
+                <img id="book-photo-img" src="assets/photos/photo-1.jpg" alt="" />
+              </div>
+              <span id="book-photo-caption" class="polaroid-handlabel">I · Bajo la sombra tranquila</span>
+            </button>
+          </div>
+
+          <!-- Página derecha: Dedicatoria / frase profunda -->
+          <div class="book-page book-page-right">
+            <span id="book-page-num" class="page-folio">Recuerdo 01 / 07</span>
+            <h3 id="book-chapter" class="chapter-title">Bajo la sombra tranquila</h3>
+            <div class="floral-divider" aria-hidden="true">✦ ❦ ✦</div>
+            <blockquote id="book-quote" class="deep-quote">
+              “No sabía que un lugar cualquiera pudiera sentirse como hogar, hasta que aprendí a mirarlo contigo al lado.”
+            </blockquote>
+            <p class="tap-hint">Haz clic en la foto para verla en grande</p>
+          </div>
+        </div>
+
+        <!-- Navegación del libro -->
+        <div class="book-controls">
+          <button id="prev-page" class="nav-arrow-btn" type="button" aria-label="Foto anterior">
+            ‹ Anterior
+          </button>
+
+          <div id="page-dots" class="page-dots" role="tablist" aria-label="Páginas del álbum"></div>
+
+          <button id="next-page" class="nav-arrow-btn" type="button" aria-label="Siguiente foto">
+            Siguiente ›
+          </button>
+        </div>
+
+        <div class="autoplay-wrap">
+          <button id="autoplay-btn" class="autoplay-btn" type="button" aria-pressed="false">
+            ▶ Paseo automático
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista 2: Mural Polaroid con animación escalonada -->
+      <div id="grid-view" class="grid-view" hidden>
+        <div id="polaroid-grid" class="polaroid-grid"></div>
       </div>
     </section>
   </main>
+
+  <!-- Lightbox para ver la foto completa con su frase -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-chapter">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar vista ampliada">✕</button>
+      <div class="lightbox-frame">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div class="lightbox-text">
+        <span id="lightbox-chapter" class="lightbox-chapter"></span>
+        <p id="lightbox-quote" class="lightbox-quote"></p>
+      </div>
+      <div class="lightbox-nav">
+        <button id="lightbox-prev" class="nav-arrow-btn" type="button">‹ Anterior</button>
+        <span id="lightbox-counter" class="lightbox-counter">1 / 7</span>
+        <button id="lightbox-next" class="nav-arrow-btn" type="button">Siguiente ›</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

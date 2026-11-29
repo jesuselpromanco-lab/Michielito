@@ -2,12 +2,81 @@
   'use strict';
 
   /* =========================================================
-     1. Animación clásica de generación de chunks de Minecraft
+     1. Datos del álbum (nuestros 7 recuerdos + frases profundas)
+     ========================================================= */
+  const MEMORIES = [
+    {
+      src: 'assets/photos/photo-1.jpg',
+      roman: 'I',
+      chapter: 'Bajo la sombra tranquila',
+      quote: '“No sabía que un lugar cualquiera pudiera sentirse como hogar, hasta que aprendí a mirarlo contigo al lado.”',
+      pos: 'center 26%',
+      tilt: '-2.2deg',
+      tapeTilt: '-4deg',
+    },
+    {
+      src: 'assets/photos/photo-2.jpg',
+      roman: 'II',
+      chapter: 'Donde el mar nos sostiene',
+      quote: '“Incluso en la inmensidad del agua y el cielo, mi lugar más seguro siempre será entre tus brazos.”',
+      pos: 'center 36%',
+      tilt: '1.8deg',
+      tapeTilt: '3deg',
+    },
+    {
+      src: 'assets/photos/photo-3.jpg',
+      roman: 'III',
+      chapter: 'Luz de sal y verano',
+      quote: '“Guardo tus risas bajo el sol como quien guarda un tesoro que el tiempo no podrá borrar.”',
+      pos: 'center 22%',
+      tilt: '-1.5deg',
+      tapeTilt: '-2deg',
+    },
+    {
+      src: 'assets/photos/photo-4.jpg',
+      roman: 'IV',
+      chapter: 'Entre silencios y páginas',
+      quote: '“El amor verdadero también vive en la calma: en el silencio compartido donde basta tu mano para aquietar el mundo.”',
+      pos: 'center 52%',
+      tilt: '2.4deg',
+      tapeTilt: '5deg',
+    },
+    {
+      src: 'assets/photos/photo-5.jpg',
+      roman: 'V',
+      chapter: 'Veinte primaveras y un deseo',
+      quote: '“De todos los deseos frente a las velas, el único que quiero seguir cumpliendo cada año eres tú.”',
+      pos: 'center 24%',
+      tilt: '-2.0deg',
+      tapeTilt: '-5deg',
+    },
+    {
+      src: 'assets/photos/photo-6.jpg',
+      roman: 'VI',
+      chapter: 'Miradas sobre la ciudad',
+      quote: '“Cuando nos miramos así, la ciudad entera se apaga y solo queda la certeza de haberte encontrado.”',
+      pos: 'center 24%',
+      tilt: '1.6deg',
+      tapeTilt: '2deg',
+    },
+    {
+      src: 'assets/photos/photo-7.jpg',
+      roman: 'VII',
+      chapter: 'Promesa nocturna',
+      quote: '“Que pasen las noches, los caminos y los años, pero que nunca nos falte este abrazo bajo cualquier luz.”',
+      pos: 'center 32%',
+      tilt: '-1.8deg',
+      tapeTilt: '-3deg',
+    },
+  ];
+
+  /* =========================================================
+     2. Animación clásica de generación de chunks de Minecraft
      ========================================================= */
   const chunkCanvas = document.getElementById('mc-chunks');
   const ctx = chunkCanvas.getContext('2d');
   const loaderScreen = document.getElementById('loader-screen');
-  const welcomeScreen = document.getElementById('world-welcome');
+  const albumScreen = document.getElementById('album-screen');
   const progressFill = document.getElementById('mc-progress-fill');
   const progressBar = document.getElementById('mc-progressbar');
   const percentEl = document.getElementById('mc-percent');
@@ -15,32 +84,30 @@
   const dotsEl = document.getElementById('mc-dots');
   const replayBtn = document.getElementById('replay-loader');
 
-  const GRID = 18; // 18x18 chunks (144px / 8px)
+  const GRID = 18;
   const CELL = chunkCanvas.width / GRID;
 
-  // Paleta de biomas Minecraft en armonía vintage apastelada
   const BIOME_PALETTE = [
-    '#9bb88d', // pradera sage
-    '#88a67b', // bosque suave
-    '#b8cba6', // pasto claro
-    '#e4c2c1', // cherry grove pastel
-    '#d9a7a5', // flor cerezo
-    '#9ec0c7', // río apastelado
-    '#dfd0b2', // arena cálida
-    '#c6b29a', // sendero vintage
-    '#a38f86', // piedra suave
+    '#9bb88d',
+    '#88a67b',
+    '#b8cba6',
+    '#e4c2c1',
+    '#d9a7a5',
+    '#9ec0c7',
+    '#dfd0b2',
+    '#c6b29a',
+    '#a38f86',
   ];
 
   const STATUS_STEPS = [
     { at: 0, text: 'Preparando recuerdos...' },
     { at: 20, text: 'Generando terreno pastel...' },
     { at: 45, text: 'Plantando rosas vintage...' },
-    { at: 72, text: 'Construyendo nuestro mundo...' },
+    { at: 72, text: 'Ordenando nuestro álbum...' },
     { at: 94, text: 'Añadiendo los últimos pétalos...' },
     { at: 100, text: '¡Mundo listo!' },
   ];
 
-  // Orden radial desde el centro hacia afuera (idéntico al chunk loader de Minecraft)
   function buildChunkOrder() {
     const center = (GRID - 1) / 2;
     const cells = [];
@@ -52,27 +119,24 @@
         const angle = Math.atan2(dy, dx);
         const ring = Math.max(Math.abs(dx), Math.abs(dy));
 
-        // Elegir color coherente por región tipo bioma
         let color;
         if (ring >= 7.5) {
-          color = '#f7efe6'; // borde claro exterior como en Minecraft
+          color = '#f7efe6';
         } else if (ring >= 6.5) {
-          color = '#9ec0c7'; // anillo de agua suave
+          color = '#9ec0c7';
         } else {
-          // Ruido determinista suave para agrupar biomas de cerezo, pradera y arena
           const n = Math.sin(x * 0.72 + y * 0.43) + Math.cos(x * 0.35 - y * 0.81);
-          if (n > 0.75) color = BIOME_PALETTE[3]; // cherry blossom
+          if (n > 0.75) color = BIOME_PALETTE[3];
           else if (n > 0.35) color = BIOME_PALETTE[4];
-          else if (n < -0.85) color = BIOME_PALETTE[5]; // agua
-          else if (n < -0.45) color = BIOME_PALETTE[6]; // arena
-          else color = BIOME_PALETTE[(x + y) % 3]; // verdes sage
+          else if (n < -0.85) color = BIOME_PALETTE[5];
+          else if (n < -0.45) color = BIOME_PALETTE[6];
+          else color = BIOME_PALETTE[(x + y) % 3];
         }
 
         cells.push({
           x,
           y,
-          ring,
-          sortKey: dist * 10 + (angle + Math.PI) * 0.5 + (Math.random() * 1.8),
+          sortKey: dist * 10 + (angle + Math.PI) * 0.5 + Math.random() * 1.8,
           color,
         });
       }
@@ -90,7 +154,6 @@
     ctx.fillStyle = '#e4d7ca';
     ctx.fillRect(0, 0, chunkCanvas.width, chunkCanvas.height);
 
-    // Cuadrícula sutil base
     ctx.fillStyle = '#ddd0c2';
     for (let y = 0; y < GRID; y++) {
       for (let x = 0; x < GRID; x++) {
@@ -106,13 +169,11 @@
       ctx.fillStyle = c.color;
       ctx.fillRect(c.x * CELL, c.y * CELL, CELL, CELL);
 
-      // Pequeño brillo pixelado en el borde superior izquierdo de cada chunk
       ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.fillRect(c.x * CELL, c.y * CELL, CELL, 1);
       ctx.fillRect(c.x * CELL, c.y * CELL, 1, CELL);
     }
 
-    // Punto central blanco característico de Minecraft
     if (activeCount > 0) {
       const mid = Math.floor(GRID / 2) * CELL - 2;
       ctx.fillStyle = '#ffffff';
@@ -124,12 +185,14 @@
     cancelAnimationFrame(animFrameId);
     clearInterval(dotsTimerId);
     clearTimeout(transitionTimerId);
+    stopAutoplay();
 
+    document.body.classList.add('is-loading');
     chunkOrder = buildChunkOrder();
     loaderScreen.classList.add('is-active');
     loaderScreen.setAttribute('aria-hidden', 'false');
-    welcomeScreen.classList.remove('is-active');
-    welcomeScreen.setAttribute('aria-hidden', 'true');
+    albumScreen.classList.remove('is-active');
+    albumScreen.setAttribute('aria-hidden', 'true');
 
     let dotStep = 1;
     dotsEl.textContent = '.';
@@ -138,13 +201,12 @@
       dotsEl.textContent = '.'.repeat(dotStep);
     }, 380);
 
-    const DURATION_MS = 4600;
+    const DURATION_MS = 4500;
     const startTime = performance.now();
 
     function tick(now) {
       const elapsed = now - startTime;
       const raw = Math.min(1, elapsed / DURATION_MS);
-      // Curva con pequeños saltos orgánicos como la carga real de chunks
       const eased = 1 - Math.pow(1 - raw, 1.45);
       const pct = Math.min(100, Math.round(eased * 100));
 
@@ -168,20 +230,237 @@
         transitionTimerId = setTimeout(() => {
           loaderScreen.classList.remove('is-active');
           loaderScreen.setAttribute('aria-hidden', 'true');
-          welcomeScreen.classList.add('is-active');
-          welcomeScreen.setAttribute('aria-hidden', 'false');
-        }, 850);
+          albumScreen.classList.add('is-active');
+          albumScreen.setAttribute('aria-hidden', 'false');
+          document.body.classList.remove('is-loading');
+        }, 750);
       }
     }
 
     animFrameId = requestAnimationFrame(tick);
   }
 
+  /* =========================================================
+     3. Álbum interactivo vintage (Libro + Mural + Lightbox)
+     ========================================================= */
+  const bookSpread = document.getElementById('book-spread');
+  const bookPhotoBtn = document.getElementById('book-photo-btn');
+  const bookPhotoImg = document.getElementById('book-photo-img');
+  const bookPhotoCaption = document.getElementById('book-photo-caption');
+  const bookPageNum = document.getElementById('book-page-num');
+  const bookChapter = document.getElementById('book-chapter');
+  const bookQuote = document.getElementById('book-quote');
+  const prevPageBtn = document.getElementById('prev-page');
+  const nextPageBtn = document.getElementById('next-page');
+  const pageDotsEl = document.getElementById('page-dots');
+  const autoplayBtn = document.getElementById('autoplay-btn');
+
+  const tabBook = document.getElementById('tab-book');
+  const tabGrid = document.getElementById('tab-grid');
+  const bookView = document.getElementById('book-view');
+  const gridView = document.getElementById('grid-view');
+  const polaroidGrid = document.getElementById('polaroid-grid');
+
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxChapter = document.getElementById('lightbox-chapter');
+  const lightboxQuote = document.getElementById('lightbox-quote');
+  const lightboxCounter = document.getElementById('lightbox-counter');
+  const lightboxPrev = document.getElementById('lightbox-prev');
+  const lightboxNext = document.getElementById('lightbox-next');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  let currentIdx = 0;
+  let lightboxIdx = 0;
+  let autoplayTimer = null;
+
+  function renderDots() {
+    pageDotsEl.innerHTML = '';
+    MEMORIES.forEach((m, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'page-dot' + (idx === currentIdx ? ' is-active' : '');
+      dot.setAttribute('aria-label', `Ir al recuerdo ${idx + 1}: ${m.chapter}`);
+      dot.addEventListener('click', () => {
+        stopAutoplay();
+        goToMemory(idx, idx > currentIdx ? 'next' : 'prev');
+      });
+      pageDotsEl.appendChild(dot);
+    });
+  }
+
+  function renderBookPage(idx) {
+    const m = MEMORIES[idx];
+    const padNum = String(idx + 1).padStart(2, '0');
+    const padTotal = String(MEMORIES.length).padStart(2, '0');
+
+    bookPhotoImg.src = m.src;
+    bookPhotoImg.alt = m.chapter;
+    bookPhotoImg.style.objectPosition = m.pos;
+    bookPhotoCaption.textContent = `${m.roman} · ${m.chapter}`;
+    bookPageNum.textContent = `Recuerdo ${padNum} / ${padTotal}`;
+    bookChapter.textContent = m.chapter;
+    bookQuote.textContent = m.quote;
+
+    const dots = pageDotsEl.querySelectorAll('.page-dot');
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+  }
+
+  function goToMemory(targetIdx, direction = 'next') {
+    const nextIdx = (targetIdx + MEMORIES.length) % MEMORIES.length;
+    if (nextIdx === currentIdx) return;
+
+    bookSpread.classList.remove('is-turning-next', 'is-turning-prev');
+    void bookSpread.offsetWidth;
+    bookSpread.classList.add(direction === 'next' ? 'is-turning-next' : 'is-turning-prev');
+
+    currentIdx = nextIdx;
+    setTimeout(() => renderBookPage(currentIdx), 150);
+  }
+
+  function renderPolaroidGrid() {
+    polaroidGrid.innerHTML = '';
+    MEMORIES.forEach((m, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'grid-card';
+      card.style.setProperty('--tilt', m.tilt);
+      card.style.setProperty('--tape-tilt', m.tapeTilt);
+      card.style.setProperty('--delay', `${idx * 90}ms`);
+      card.setAttribute('aria-label', `Ver recuerdo ${idx + 1}: ${m.chapter}`);
+
+      card.innerHTML = `
+        <span class="grid-card-tape" aria-hidden="true"></span>
+        <div class="grid-card-photo">
+          <img src="${m.src}" alt="${m.chapter}" style="object-position: ${m.pos}" loading="lazy" />
+        </div>
+        <span class="grid-card-chapter">${m.roman} · ${m.chapter}</span>
+        <p class="grid-card-quote">${m.quote}</p>
+      `;
+
+      card.addEventListener('click', () => openLightbox(idx));
+      polaroidGrid.appendChild(card);
+    });
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+    autoplayBtn.classList.remove('is-playing');
+    autoplayBtn.setAttribute('aria-pressed', 'false');
+    autoplayBtn.textContent = '▶ Paseo automático';
+  }
+
+  function toggleAutoplay() {
+    if (autoplayTimer) {
+      stopAutoplay();
+      return;
+    }
+    autoplayBtn.classList.add('is-playing');
+    autoplayBtn.setAttribute('aria-pressed', 'true');
+    autoplayBtn.textContent = '❚❚ Pausar paseo';
+    autoplayTimer = setInterval(() => {
+      goToMemory(currentIdx + 1, 'next');
+    }, 5200);
+  }
+
+  function openLightbox(idx) {
+    stopAutoplay();
+    lightboxIdx = (idx + MEMORIES.length) % MEMORIES.length;
+    const m = MEMORIES[lightboxIdx];
+    lightboxImg.src = m.src;
+    lightboxImg.alt = m.chapter;
+    lightboxChapter.textContent = `${m.roman} · ${m.chapter}`;
+    lightboxQuote.textContent = m.quote;
+    lightboxCounter.textContent = `${lightboxIdx + 1} / ${MEMORIES.length}`;
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+  }
+
+  function switchView(mode) {
+    const isBook = mode === 'book';
+    tabBook.classList.toggle('is-active', isBook);
+    tabGrid.classList.toggle('is-active', !isBook);
+    tabBook.setAttribute('aria-selected', String(isBook));
+    tabGrid.setAttribute('aria-selected', String(!isBook));
+
+    bookView.hidden = !isBook;
+    gridView.hidden = isBook;
+    if (!isBook) {
+      stopAutoplay();
+      renderPolaroidGrid();
+    }
+  }
+
+  prevPageBtn.addEventListener('click', () => {
+    stopAutoplay();
+    goToMemory(currentIdx - 1, 'prev');
+  });
+
+  nextPageBtn.addEventListener('click', () => {
+    stopAutoplay();
+    goToMemory(currentIdx + 1, 'next');
+  });
+
+  autoplayBtn.addEventListener('click', toggleAutoplay);
+  bookPhotoBtn.addEventListener('click', () => openLightbox(currentIdx));
+  tabBook.addEventListener('click', () => switchView('book'));
+  tabGrid.addEventListener('click', () => switchView('grid'));
   replayBtn.addEventListener('click', startLoadingSequence);
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.querySelectorAll('[data-close-lightbox]').forEach((el) => {
+    el.addEventListener('click', closeLightbox);
+  });
+  lightboxPrev.addEventListener('click', () => openLightbox(lightboxIdx - 1));
+  lightboxNext.addEventListener('click', () => openLightbox(lightboxIdx + 1));
+
+  window.addEventListener('keydown', (e) => {
+    if (lightbox.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') openLightbox(lightboxIdx - 1);
+      if (e.key === 'ArrowRight') openLightbox(lightboxIdx + 1);
+      return;
+    }
+    if (albumScreen.classList.contains('is-active') && !bookView.hidden) {
+      if (e.key === 'ArrowLeft') {
+        stopAutoplay();
+        goToMemory(currentIdx - 1, 'prev');
+      } else if (e.key === 'ArrowRight') {
+        stopAutoplay();
+        goToMemory(currentIdx + 1, 'next');
+      }
+    }
+  });
+
+  // Deslizamiento táctil para cambiar de página en móviles
+  let touchStartX = null;
+  bookSpread.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  bookSpread.addEventListener('touchend', (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 45) {
+      stopAutoplay();
+      goToMemory(currentIdx + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
+    }
+  }, { passive: true });
+
+  renderDots();
+  renderBookPage(0);
   startLoadingSequence();
 
   /* =========================================================
-     2. Parallax suave en el jardín floral con el cursor
+     4. Parallax suave en el jardín floral con el cursor
      ========================================================= */
   const parallaxLayers = document.querySelectorAll('.flower-parallax');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,7 +489,7 @@
   }
 
   /* =========================================================
-     3. Pétalos vintage y polvo dorado flotando suavemente
+     5. Pétalos vintage y polvo dorado flotando suavemente
      ========================================================= */
   const petalsCanvas = document.getElementById('petals-canvas');
   const pCtx = petalsCanvas.getContext('2d');
@@ -288,7 +567,6 @@
         pCtx.rotate(p.angle);
         pCtx.fillStyle = p.color;
         pCtx.beginPath();
-        // Forma orgánica de pétalo vintage
         pCtx.moveTo(0, -p.size * 0.7);
         pCtx.bezierCurveTo(p.size * 0.85, -p.size * 0.3, p.size * 0.7, p.size * 0.8, 0, p.size * 0.9);
         pCtx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.3, 0, -p.size * 0.7);
