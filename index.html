@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body class="is-loading">
   <!-- Fondo pastel vintage con textura de papel y marco botánico -->
@@ -29,56 +29,75 @@
   <!-- Partículas de pétalos y polvo dorado vintage -->
   <canvas id="petals-canvas" aria-hidden="true"></canvas>
 
-  <!-- Jardín botánico animado (flores vintage sin fondo) -->
+  <!-- Jardín botánico animado (flores vintage sin fondo con física de follaje) -->
   <div id="floral-garden" class="floral-garden" aria-hidden="true">
     <div class="flower-parallax" data-depth="0.028">
-      <div class="flower-item flower-tl-rose">
-        <img src="assets/flowers/flower-rosa-centifolia.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-tl-rose">
+          <img src="assets/flowers/flower-rosa-centifolia.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.018">
-      <div class="flower-item flower-tl-heather">
-        <img src="assets/flowers/flower-heather.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-tl-heather">
+          <img src="assets/flowers/flower-heather.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.025">
-      <div class="flower-item flower-tr-rose">
-        <img src="assets/flowers/flower-rosa-regalis.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-tr-rose">
+          <img src="assets/flowers/flower-rosa-regalis.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.032">
-      <div class="flower-item flower-bl-rose">
-        <img src="assets/flowers/flower-rosa-pontiana.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-bl-rose">
+          <img src="assets/flowers/flower-rosa-pontiana.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.020">
-      <div class="flower-item flower-bl-heather">
-        <img src="assets/flowers/flower-heather.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-bl-heather">
+          <img src="assets/flowers/flower-heather.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.036">
-      <div class="flower-item flower-br-hero">
-        <img src="assets/flowers/rose-dusty.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-br-hero">
+          <img src="assets/flowers/rose-dusty.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.022">
-      <div class="flower-item flower-mid-left">
-        <img src="assets/flowers/rose-dusty.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-mid-left">
+          <img src="assets/flowers/rose-dusty.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
 
     <div class="flower-parallax" data-depth="0.024">
-      <div class="flower-item flower-mid-right">
-        <img src="assets/flowers/flower-rosa-centifolia.png" alt="" draggable="false" />
+      <div class="flower-spring">
+        <div class="flower-item flower-mid-right">
+          <img src="assets/flowers/flower-rosa-centifolia.png" alt="" draggable="false" />
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Capa de mariposas vivas (mariposa Morpho principal y pequeñas sobre palabras) -->
+  <div id="butterflies-layer" class="butterflies-layer" aria-hidden="true"></div>
 
   <!-- Escena principal -->
   <main class="stage">
@@ -284,6 +303,9 @@
 
   <!-- Mini reproductor de música vintage desplegable -->
   <aside id="mini-player" class="mini-player" aria-label="Reproductor de música">
+    <div id="mp-unlock-hint" class="mp-unlock-hint" hidden>
+      ♪ Toca en cualquier lugar para activar la música
+    </div>
     <!-- Vista compacta (siempre visible) -->
     <div class="mp-compact">
       <button id="mp-toggle-expand" class="mp-cover-btn" type="button" aria-expanded="false" aria-controls="mp-panel" title="Desplegar reproductor">
@@ -346,6 +368,6 @@
 
   <audio id="bg-audio" preload="metadata"></audio>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
