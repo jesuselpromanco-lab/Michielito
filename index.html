@@ -8,10 +8,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body class="is-loading">
   <!-- Fondo pastel vintage con textura de papel y marco botánico -->
@@ -104,7 +104,81 @@
       </div>
     </section>
 
-    <!-- 2. Álbum de fotos vintage tras completar la carga -->
+    <!-- 2. Texto animado de entrada (tras la carga) -->
+    <section id="prelude-screen" class="prelude-screen" aria-hidden="true">
+      <div class="prelude-card">
+        <div class="wax-seal-mini" aria-hidden="true">❦</div>
+        <p id="prelude-line-1" class="prelude-script"></p>
+        <p id="prelude-line-2" class="prelude-sub"></p>
+        <button id="open-letter-btn" class="vintage-wax-btn" type="button">
+          <span class="seal-emblem" aria-hidden="true">♥</span>
+          <span>Abrir carta</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Carta completa con estética vintage -->
+    <section id="letter-screen" class="letter-screen" aria-hidden="true">
+      <article class="parchment-letter" aria-label="Carta de amor vintage">
+        <div class="letter-ornament-top" aria-hidden="true">✦ ❦ ✦</div>
+
+        <header class="letter-head">
+          <p class="letter-salutation">Hola, mi amor.</p>
+          <p class="letter-lead">Hoy tengo algo que decirte:</p>
+        </header>
+
+        <div class="letter-body">
+          <p class="letter-para drop-cap" style="--p-delay: 0.15s">
+            Desde el momento en que entraste en mi vida te hiciste imprescindible, sencillamente ¡no puedo imaginarme nada sin ti!
+          </p>
+          <p class="letter-para" style="--p-delay: 0.35s">
+            No empieza una mañana que no me calientes el café o una noche que no me tapes con una manta cuando me quedo dormido en mi sillón preferido.
+          </p>
+          <p class="letter-para" style="--p-delay: 0.55s">
+            Tenerte cada día a mi lado y envejecer juntos es lo que siempre he querido. Y lo tengo..., eres mi mejor compañía, ¿se le puede pedir más a la vida?.
+          </p>
+          <p class="letter-para" style="--p-delay: 0.75s">
+            Aún..., espero emocionado cada amanecer a tu lado, planear juntos lo que vamos a hacer, no importa lo que sea, es un nuevo día contigo, ¡ese es mi regalo!, y abrirlo juntos es como siempre algo estupendo.
+          </p>
+          <p class="letter-para" style="--p-delay: 0.95s">
+            Aún..., sigo esperando cada día que llegue la noche para sentarme a tu lado, y con cualquier pretexto abrazarte o apoyarme en tu hombro para sentirte a mi lado, tan cerca, tan dentro, tan mía.
+          </p>
+          <p class="letter-para" style="--p-delay: 1.15s">
+            Aún..., me pongo el pañuelo y la chaqueta que tanto te gustan, para ver cómo sonríes encantada y me miras con cariño, ¡esa mirada tuya!
+          </p>
+          <p class="letter-para" style="--p-delay: 1.35s">
+            Aún..., necesito tu aprobación antes de salir de casa, que me recuerdes el paraguas por si llueve o la bufanda si hace frío. Que me digas “hasta luego” en el rellano de la puerta o que me sugieras que no tarde, que me estarás esperando...
+          </p>
+          <p class="letter-para" style="--p-delay: 1.55s">
+            Aún..., me encanta que me cuides, que nos cuidemos, que podamos planear todas esas pequeñas cosas que tú y yo sabemos que nos hacen felices, que están presentes cada día y que forman parte de nuestra maravillosa rutina.
+          </p>
+          <p class="letter-para" style="--p-delay: 1.75s">
+            Nunca he necesitado contarte como estoy o como me siento, sólo con mirarnos nos hemos entendido siempre. Cada mirada está llena de matices que sólo tú y yo conocemos.
+          </p>
+        </div>
+
+        <footer class="letter-closing" style="--p-delay: 1.95s">
+          <div class="floral-divider" aria-hidden="true">✦ ❦ ✦</div>
+          <p class="letter-closing-lead">Hoy tengo algo que decirte:</p>
+          <p class="letter-closing-body">
+            Sé que no necesito hacerlo, pues en mi mirada puedes leerlo, pero hoy tengo ganas de gritarlo al mundo, hoy tengo ganas de decirte:
+          </p>
+          <p class="letter-declaration">
+            Te deseo, como no habría podido desear cualquier cosa, deseo tu amor, deseo todo de ti.
+          </p>
+
+          <div class="wax-seal-stamp" aria-hidden="true">♥</div>
+
+          <div class="letter-actions">
+            <button id="enter-album-btn" class="enter-album-btn" type="button">
+              Entrar a nuestro álbum ❦
+            </button>
+          </div>
+        </footer>
+      </article>
+    </section>
+
+    <!-- 4. Álbum de fotos vintage -->
     <section id="album-screen" class="album-screen" aria-hidden="true">
       <header class="album-header">
         <div class="pixel-heart" aria-hidden="true"></div>
@@ -123,6 +197,9 @@
               Mural Polaroid
             </button>
           </div>
+          <button id="read-letter-btn" class="tab-btn tab-letter-btn" type="button">
+            ❦ Leer carta
+          </button>
           <button id="replay-loader" class="mc-btn mc-btn-small" type="button" title="Volver a ver la carga de Minecraft">
             Repetir carga
           </button>
@@ -134,7 +211,6 @@
         <div id="book-spread" class="book-spread">
           <div class="book-spine" aria-hidden="true"></div>
 
-          <!-- Página izquierda: Fotografía estilo Polaroid vintage -->
           <div class="book-page book-page-left">
             <button id="book-photo-btn" class="polaroid-frame" type="button" aria-label="Ampliar fotografía">
               <span class="washi-tape tape-left" aria-hidden="true"></span>
@@ -149,7 +225,6 @@
             </button>
           </div>
 
-          <!-- Página derecha: Dedicatoria / frase profunda -->
           <div class="book-page book-page-right">
             <span id="book-page-num" class="page-folio">Recuerdo 01 / 07</span>
             <h3 id="book-chapter" class="chapter-title">Bajo la sombra tranquila</h3>
@@ -161,7 +236,6 @@
           </div>
         </div>
 
-        <!-- Navegación del libro -->
         <div class="book-controls">
           <button id="prev-page" class="nav-arrow-btn" type="button" aria-label="Foto anterior">
             ‹ Anterior
@@ -208,6 +282,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

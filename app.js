@@ -71,19 +71,67 @@
   ];
 
   /* =========================================================
-     2. Animación clásica de generación de chunks de Minecraft
+     2. Referencias de pantallas y control de etapas
      ========================================================= */
   const chunkCanvas = document.getElementById('mc-chunks');
   const ctx = chunkCanvas.getContext('2d');
   const loaderScreen = document.getElementById('loader-screen');
+  const preludeScreen = document.getElementById('prelude-screen');
+  const letterScreen = document.getElementById('letter-screen');
   const albumScreen = document.getElementById('album-screen');
+
   const progressFill = document.getElementById('mc-progress-fill');
   const progressBar = document.getElementById('mc-progressbar');
   const percentEl = document.getElementById('mc-percent');
   const statusEl = document.getElementById('mc-status');
   const dotsEl = document.getElementById('mc-dots');
+
+  const preludeLine1 = document.getElementById('prelude-line-1');
+  const preludeLine2 = document.getElementById('prelude-line-2');
+  const openLetterBtn = document.getElementById('open-letter-btn');
+  const enterAlbumBtn = document.getElementById('enter-album-btn');
+  const readLetterBtn = document.getElementById('read-letter-btn');
   const replayBtn = document.getElementById('replay-loader');
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let animFrameId = null;
+  let dotsTimerId = null;
+  let transitionTimerId = null;
+  let typingTimers = [];
+
+  function clearAllSequenceTimers() {
+    cancelAnimationFrame(animFrameId);
+    clearInterval(dotsTimerId);
+    clearTimeout(transitionTimerId);
+    typingTimers.forEach((id) => clearTimeout(id));
+    typingTimers = [];
+  }
+
+  function setActiveScreen(screenName) {
+    const map = {
+      loader: loaderScreen,
+      prelude: preludeScreen,
+      letter: letterScreen,
+      album: albumScreen,
+    };
+    Object.entries(map).forEach(([key, el]) => {
+      const active = key === screenName;
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-hidden', String(!active));
+    });
+
+    if (screenName === 'loader') {
+      document.body.classList.add('is-loading');
+    } else {
+      document.body.classList.remove('is-loading');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  /* =========================================================
+     3. Animación clásica de generación de chunks de Minecraft
+     ========================================================= */
   const GRID = 18;
   const CELL = chunkCanvas.width / GRID;
 
@@ -103,7 +151,7 @@
     { at: 0, text: 'Preparando recuerdos...' },
     { at: 20, text: 'Generando terreno pastel...' },
     { at: 45, text: 'Plantando rosas vintage...' },
-    { at: 72, text: 'Ordenando nuestro álbum...' },
+    { at: 72, text: 'Sellando nuestra carta...' },
     { at: 94, text: 'Añadiendo los últimos pétalos...' },
     { at: 100, text: '¡Mundo listo!' },
   ];
@@ -146,9 +194,6 @@
   }
 
   let chunkOrder = buildChunkOrder();
-  let animFrameId = null;
-  let dotsTimerId = null;
-  let transitionTimerId = null;
 
   function drawChunks(progressRatio) {
     ctx.fillStyle = '#e4d7ca';
@@ -181,18 +226,72 @@
     }
   }
 
+  /* =========================================================
+     4. Secuencia: Carga -> Texto animado -> Carta -> Álbum
+     ========================================================= */
+  function typeText(el, fullText, charMs, onDone) {
+    if (reducedMotion) {
+      el.textContent = fullText;
+      if (onDone) onDone();
+      return;
+    }
+    el.textContent = '';
+    el.classList.add('typing-caret');
+    let i = 0;
+    function step() {
+      i += 1;
+      el.textContent = fullText.slice(0, i);
+      if (i < fullText.length) {
+        typingTimers.push(setTimeout(step, charMs));
+      } else {
+        el.classList.remove('typing-caret');
+        if (onDone) onDone();
+      }
+    }
+    typingTimers.push(setTimeout(step, charMs));
+  }
+
+  function showPrelude() {
+    clearAllSequenceTimers();
+    preludeLine1.textContent = '';
+    preludeLine2.textContent = '';
+    preludeLine1.classList.remove('typing-caret');
+    preludeLine2.classList.remove('typing-caret');
+    openLetterBtn.classList.remove('is-ready');
+
+    setActiveScreen('prelude');
+
+    typeText(preludeLine1, 'Hola, mi amor.', 75, () => {
+      typingTimers.push(setTimeout(() => {
+        typeText(preludeLine2, 'Hoy tengo algo que decirte:', 52, () => {
+          openLetterBtn.classList.add('is-ready');
+          // Transición suave automática hacia la carta si no hace clic antes
+          transitionTimerId = setTimeout(showLetter, 2500);
+        });
+      }, 450));
+    });
+  }
+
+  function showLetter() {
+    clearAllSequenceTimers();
+    stopAutoplay();
+    // Reiniciar animación de tinta de los párrafos
+    letterScreen.classList.remove('is-active');
+    void letterScreen.offsetWidth;
+    setActiveScreen('letter');
+  }
+
+  function showAlbum() {
+    clearAllSequenceTimers();
+    setActiveScreen('album');
+  }
+
   function startLoadingSequence() {
-    cancelAnimationFrame(animFrameId);
-    clearInterval(dotsTimerId);
-    clearTimeout(transitionTimerId);
+    clearAllSequenceTimers();
     stopAutoplay();
 
-    document.body.classList.add('is-loading');
     chunkOrder = buildChunkOrder();
-    loaderScreen.classList.add('is-active');
-    loaderScreen.setAttribute('aria-hidden', 'false');
-    albumScreen.classList.remove('is-active');
-    albumScreen.setAttribute('aria-hidden', 'true');
+    setActiveScreen('loader');
 
     let dotStep = 1;
     dotsEl.textContent = '.';
@@ -201,7 +300,7 @@
       dotsEl.textContent = '.'.repeat(dotStep);
     }, 380);
 
-    const DURATION_MS = 4500;
+    const DURATION_MS = 4400;
     const startTime = performance.now();
 
     function tick(now) {
@@ -227,21 +326,20 @@
       } else {
         clearInterval(dotsTimerId);
         dotsEl.textContent = '...';
-        transitionTimerId = setTimeout(() => {
-          loaderScreen.classList.remove('is-active');
-          loaderScreen.setAttribute('aria-hidden', 'true');
-          albumScreen.classList.add('is-active');
-          albumScreen.setAttribute('aria-hidden', 'false');
-          document.body.classList.remove('is-loading');
-        }, 750);
+        transitionTimerId = setTimeout(showPrelude, 700);
       }
     }
 
     animFrameId = requestAnimationFrame(tick);
   }
 
+  openLetterBtn.addEventListener('click', showLetter);
+  enterAlbumBtn.addEventListener('click', showAlbum);
+  readLetterBtn.addEventListener('click', showLetter);
+  replayBtn.addEventListener('click', startLoadingSequence);
+
   /* =========================================================
-     3. Álbum interactivo vintage (Libro + Mural + Lightbox)
+     5. Álbum interactivo vintage (Libro + Mural + Lightbox)
      ========================================================= */
   const bookSpread = document.getElementById('book-spread');
   const bookPhotoBtn = document.getElementById('book-photo-btn');
@@ -413,7 +511,6 @@
   bookPhotoBtn.addEventListener('click', () => openLightbox(currentIdx));
   tabBook.addEventListener('click', () => switchView('book'));
   tabGrid.addEventListener('click', () => switchView('grid'));
-  replayBtn.addEventListener('click', startLoadingSequence);
 
   lightboxClose.addEventListener('click', closeLightbox);
   lightbox.querySelectorAll('[data-close-lightbox]').forEach((el) => {
@@ -440,7 +537,6 @@
     }
   });
 
-  // Deslizamiento táctil para cambiar de página en móviles
   let touchStartX = null;
   bookSpread.addEventListener('touchstart', (e) => {
     touchStartX = e.changedTouches[0].clientX;
@@ -460,10 +556,9 @@
   startLoadingSequence();
 
   /* =========================================================
-     4. Parallax suave en el jardín floral con el cursor
+     6. Parallax suave en el jardín floral con el cursor
      ========================================================= */
   const parallaxLayers = document.querySelectorAll('.flower-parallax');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!reducedMotion) {
     let targetX = 0;
@@ -489,7 +584,7 @@
   }
 
   /* =========================================================
-     5. Pétalos vintage y polvo dorado flotando suavemente
+     7. Pétalos vintage y polvo dorado flotando suavemente
      ========================================================= */
   const petalsCanvas = document.getElementById('petals-canvas');
   const pCtx = petalsCanvas.getContext('2d');

@@ -8,11 +8,13 @@
   --ink-muted: #7b635c;
   --rose-dusty: #cfa09a;
   --rose-deep: #a86f6a;
+  --wax-crimson: #9e4b4c;
   --sage-accent: #95a38c;
   --gold-vintage: #c9ab81;
 
   --font-mc: "Minecraft", "Silkscreen", "Press Start 2P", monospace;
   --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", "Cormorant Garamond", cursive;
 }
 
 *,
@@ -239,6 +241,17 @@ body.is-loading {
   padding: clamp(1rem, 3vw, 2.5rem);
 }
 
+@keyframes stageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* ---------- 1. Pantalla de carga Minecraft ---------- */
 .loader-screen {
   position: fixed;
@@ -381,23 +394,315 @@ body.is-loading {
   text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-/* ---------- 2. Álbum de fotos vintage ---------- */
-.album-screen {
-  width: min(100%, 960px);
+/* ---------- 2. Texto animado de entrada (Preludio) ---------- */
+.prelude-screen {
+  display: none;
+  width: 100%;
+  place-items: center;
+}
+
+.prelude-screen.is-active {
+  display: grid;
+  animation: stageReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.prelude-card {
+  max-width: 560px;
+  width: 100%;
+  padding: clamp(2.2rem, 5vw, 3.4rem) clamp(1.5rem, 4vw, 2.75rem);
+  text-align: center;
+  background: rgba(253, 247, 239, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(168, 127, 114, 0.45);
+  box-shadow:
+    inset 0 0 0 7px rgba(255, 252, 246, 0.65),
+    inset 0 0 0 8px rgba(168, 127, 114, 0.22),
+    0 22px 48px rgba(96, 65, 58, 0.14);
+}
+
+.wax-seal-mini {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #c67270, var(--wax-crimson) 70%, #6f2d2e);
+  color: #fceee9;
+  font-size: 1.2rem;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 224, 220, 0.4),
+    0 6px 14px rgba(111, 45, 46, 0.28);
+}
+
+.prelude-script {
+  margin: 0 0 0.55rem;
+  min-height: 1.4em;
+  font-family: var(--font-script);
+  font-size: clamp(2.5rem, 6vw, 3.8rem);
+  color: var(--ink-brown);
+  line-height: 1.15;
+}
+
+.prelude-sub {
+  margin: 0 0 1.85rem;
+  min-height: 1.5em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+  color: var(--ink-muted);
+}
+
+.typing-caret::after {
+  content: "|";
+  margin-left: 3px;
+  color: var(--rose-deep);
+  animation: caretBlink 0.75s step-end infinite;
+}
+
+@keyframes caretBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+.vintage-wax-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: #fffaf5;
+  background: linear-gradient(180deg, #b86c6a 0%, var(--wax-crimson) 100%);
+  border: 1px solid #753435;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 228, 0.4),
+    0 8px 20px rgba(111, 45, 46, 0.24);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s ease, filter 0.2s ease;
+}
+
+.vintage-wax-btn.is-ready {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.vintage-wax-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.seal-emblem {
+  font-style: normal;
+  font-size: 1rem;
+}
+
+/* ---------- 3. Carta completa con vibra vintage ---------- */
+.letter-screen {
+  display: none;
+  width: 100%;
+  place-items: center;
+  padding: 1rem 0 2.5rem;
+}
+
+.letter-screen.is-active {
+  display: grid;
+  animation: letterUnfold 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes letterUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.parchment-letter {
+  position: relative;
+  width: min(100%, 720px);
+  padding: clamp(2rem, 4.8vw, 3.6rem) clamp(1.5rem, 4.5vw, 3.4rem);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(214, 182, 142, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 90% 88%, rgba(204, 165, 132, 0.2) 0%, transparent 45%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 33px,
+      rgba(182, 148, 122, 0.11) 34px
+    ),
+    linear-gradient(165deg, #fdf8ee 0%, #f7ebd9 55%, #f1e1cb 100%);
+  border: 1px solid rgba(158, 119, 96, 0.52);
+  box-shadow:
+    inset 0 0 42px rgba(173, 130, 94, 0.14),
+    inset 0 0 0 8px rgba(255, 252, 245, 0.48),
+    inset 0 0 0 9px rgba(168, 127, 114, 0.24),
+    0 26px 56px rgba(84, 54, 46, 0.2);
+}
+
+.letter-ornament-top {
+  text-align: center;
+  color: var(--gold-vintage);
+  letter-spacing: 0.45em;
+  font-size: 0.95rem;
+  margin-bottom: 1.1rem;
+}
+
+.letter-head {
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+
+.letter-salutation {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-script);
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+  color: var(--ink-brown);
+  line-height: 1.1;
+}
+
+.letter-lead {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2.2vw, 1.35rem);
+  color: var(--rose-deep);
+}
+
+.letter-body {
+  font-family: var(--font-serif);
+  font-size: clamp(1.08rem, 2vw, 1.24rem);
+  line-height: 1.72;
+  color: #483530;
+}
+
+.letter-para {
+  margin: 0 0 1.05rem;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.letter-screen.is-active .letter-para,
+.letter-screen.is-active .letter-closing {
+  animation: inkSettle 0.75s ease forwards;
+  animation-delay: var(--p-delay, 0.2s);
+}
+
+@keyframes inkSettle {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-script);
+  font-size: 3.4rem;
+  line-height: 0.85;
+  padding: 0.25rem 0.55rem 0.1rem 0;
+  color: var(--wax-crimson);
+}
+
+.letter-closing {
+  margin-top: 1.65rem;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.letter-closing-lead {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2.2vw, 1.32rem);
+  color: var(--rose-deep);
+}
+
+.letter-closing-body {
+  margin: 0 auto 1.1rem;
+  max-width: 48ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.06rem, 2vw, 1.22rem);
+  line-height: 1.65;
+  color: #483530;
+}
+
+.letter-declaration {
+  margin: 0 auto 1.65rem;
+  max-width: 34ch;
+  font-family: var(--font-script);
+  font-size: clamp(1.9rem, 4.2vw, 2.55rem);
+  line-height: 1.3;
+  color: var(--wax-crimson);
+}
+
+.wax-seal-stamp {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  color: #f9e6e2;
+  background: radial-gradient(circle at 32% 28%, #c97270, var(--wax-crimson) 68%, #6c2829);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 224, 220, 0.45),
+    inset 0 -3px 6px rgba(64, 18, 19, 0.45),
+    0 8px 18px rgba(96, 40, 41, 0.26);
+}
+
+.letter-actions {
   display: flex;
+  justify-content: center;
+}
+
+.enter-album-btn {
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.12rem, 2.2vw, 1.28rem);
+  padding: 0.78rem 1.85rem;
+  color: #fffaf5;
+  background: linear-gradient(180deg, #c28782 0%, #a46762 100%);
+  border: 1px solid #6e3f3b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 236, 0.45),
+    0 10px 24px rgba(102, 58, 54, 0.22);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.enter-album-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+/* ---------- 4. Álbum de fotos vintage ---------- */
+.album-screen {
+  display: none;
+  width: min(100%, 960px);
   flex-direction: column;
   align-items: center;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(18px) scale(0.985);
-  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   padding: 0.75rem 0 2rem;
 }
 
 .album-screen.is-active {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
+  display: flex;
+  animation: stageReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .album-header {
@@ -499,6 +804,17 @@ body.is-loading {
   color: #fffaf5;
 }
 
+.tab-letter-btn {
+  background: rgba(252, 247, 240, 0.82);
+  border: 1px solid rgba(168, 127, 114, 0.38);
+  box-shadow: 0 4px 12px rgba(96, 65, 58, 0.08);
+}
+
+.tab-letter-btn:hover {
+  background: #cfa09a;
+  color: #fffaf5;
+}
+
 .mc-btn {
   cursor: pointer;
   font-family: var(--font-mc);
@@ -596,7 +912,6 @@ body.is-loading {
   position: relative;
 }
 
-/* Marco Polaroid vintage con esquineros y cinta washi */
 .polaroid-frame {
   position: relative;
   cursor: pointer;
@@ -679,7 +994,6 @@ body.is-loading {
   color: var(--ink-muted);
 }
 
-/* Página derecha: frase profunda */
 .book-page-right {
   text-align: center;
   padding: 0.5rem 0.75rem;
@@ -728,7 +1042,6 @@ body.is-loading {
   color: rgba(123, 99, 92, 0.8);
 }
 
-/* Controles de navegación del libro */
 .book-controls {
   display: flex;
   align-items: center;
@@ -814,9 +1127,9 @@ body.is-loading {
 }
 
 .grid-card {
+  cursor: pointer;
   flex: 0 1 270px;
   width: 100%;
-  cursor: pointer;
   position: relative;
   background: #fffdf9;
   padding: 12px 12px 18px;
@@ -1059,8 +1372,11 @@ body.is-loading {
   .flower-item,
   .pixel-heart,
   .polaroid-photo-wrap img,
-  .grid-card {
+  .grid-card,
+  .letter-para,
+  .letter-closing {
     animation: none;
     opacity: 1;
+    transform: none;
   }
 }
