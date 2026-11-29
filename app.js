@@ -55,7 +55,7 @@
       roman: 'VI',
       chapter: 'Miradas sobre la ciudad',
       quote: '“Cuando nos miramos así, la ciudad entera se apaga y solo queda la certeza de haberte encontrado.”',
-      pos: 'center 24%',
+      pos: 'center 10%',
       tilt: '1.6deg',
       tapeTilt: '2deg',
     },

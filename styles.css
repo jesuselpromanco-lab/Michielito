@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -802,13 +806,16 @@ body.is-loading {
 }
 
 .polaroid-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.8rem 1.5rem;
   padding: 0.75rem 0.5rem 1.5rem;
 }
 
 .grid-card {
+  flex: 0 1 270px;
+  width: 100%;
   cursor: pointer;
   position: relative;
   background: #fffdf9;
