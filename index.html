@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body class="is-loading">
   <!-- Fondo pastel vintage con textura de papel y marco botánico -->
@@ -282,6 +282,70 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <!-- Mini reproductor de música vintage desplegable -->
+  <aside id="mini-player" class="mini-player" aria-label="Reproductor de música">
+    <!-- Vista compacta (siempre visible) -->
+    <div class="mp-compact">
+      <button id="mp-toggle-expand" class="mp-cover-btn" type="button" aria-expanded="false" aria-controls="mp-panel" title="Desplegar reproductor">
+        <img id="mp-mini-cover" src="assets/music/covers/compass.jpg" alt="Portada" />
+      </button>
+
+      <button id="mp-info-expand" class="mp-mini-meta" type="button" aria-expanded="false" aria-controls="mp-panel">
+        <span class="mp-mini-title-row">
+          <span id="mp-mini-title" class="mp-mini-title">Compass</span>
+          <span class="mp-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+        </span>
+        <span id="mp-mini-artist" class="mp-mini-artist">The Neighbourhood</span>
+      </button>
+
+      <div class="mp-mini-actions">
+        <button id="mp-mini-play" class="mp-icon-btn mp-play-btn" type="button" aria-label="Reproducir o pausar">▶</button>
+        <button id="mp-expand-arrow" class="mp-icon-btn mp-chevron" type="button" aria-label="Desplegar reproductor" aria-expanded="false" aria-controls="mp-panel">▴</button>
+      </div>
+    </div>
+
+    <!-- Panel desplegable con portada, vinilo, barra y lista -->
+    <div id="mp-panel" class="mp-panel" aria-hidden="true">
+      <div class="mp-panel-inner">
+        <div class="mp-hero">
+          <div class="mp-sleeve">
+            <div class="mp-vinyl" aria-hidden="true">
+              <div class="mp-vinyl-label">
+                <img id="mp-vinyl-cover" src="assets/music/covers/compass.jpg" alt="" />
+              </div>
+            </div>
+            <img id="mp-full-cover" class="mp-full-cover" src="assets/music/covers/compass.jpg" alt="Portada de la canción" />
+          </div>
+
+          <div class="mp-details">
+            <span class="mp-badge">♪ Nuestra Banda Sonora</span>
+            <h3 id="mp-title" class="mp-title">Compass</h3>
+            <p id="mp-artist" class="mp-artist">The Neighbourhood</p>
+
+            <div class="mp-seek-wrap">
+              <input id="mp-seek" class="mp-seek" type="range" min="0" max="100" value="0" aria-label="Progreso de la canción" />
+              <div class="mp-times">
+                <span id="mp-time-cur">0:00</span>
+                <span id="mp-time-dur">0:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mp-controls">
+          <button id="mp-prev" class="mp-ctrl-btn" type="button" aria-label="Canción anterior">⏮</button>
+          <button id="mp-play" class="mp-ctrl-btn mp-ctrl-play" type="button" aria-label="Reproducir o pausar">▶</button>
+          <button id="mp-next" class="mp-ctrl-btn" type="button" aria-label="Siguiente canción">⏭</button>
+          <button id="mp-mute" class="mp-ctrl-btn mp-ctrl-mute" type="button" aria-label="Silenciar o activar sonido">🔊</button>
+        </div>
+
+        <ul id="mp-playlist" class="mp-playlist" aria-label="Lista de canciones"></ul>
+      </div>
+    </div>
+  </aside>
+
+  <audio id="bg-audio" preload="metadata"></audio>
+
+  <script src="app.js?v=5"></script>
 </body>
 </html>

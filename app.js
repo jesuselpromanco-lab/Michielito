@@ -687,4 +687,183 @@
     requestAnimationFrame(animateParticles);
   }
   requestAnimationFrame(animateParticles);
+
+  /* =========================================================
+     8. Mini reproductor vintage desplegable
+     ========================================================= */
+  const TRACKS = [
+    { title: 'Compass', artist: 'The Neighbourhood', src: 'assets/music/compass.opus', cover: 'assets/music/covers/compass.jpg' },
+    { title: 'Cry Baby', artist: 'The Neighbourhood', src: 'assets/music/cry-baby.m4a', cover: 'assets/music/covers/cry-baby.jpg' },
+    { title: 'Lilith', artist: 'Saint Avangeline', src: 'assets/music/lilith.opus', cover: 'assets/music/covers/lilith.jpg' },
+    { title: 'NIGHTS LIKE THIS', artist: 'The Kid LAROI', src: 'assets/music/nights-like-this.opus', cover: 'assets/music/covers/nights-like-this.jpg' },
+    { title: 'Reflections', artist: 'The Neighbourhood', src: 'assets/music/reflections.opus', cover: 'assets/music/covers/reflections.jpg' },
+    { title: 'Sweater Weather', artist: 'The Neighbourhood', src: 'assets/music/sweater-weather.opus', cover: 'assets/music/covers/sweater-weather.jpg' },
+  ];
+
+  const miniPlayer = document.getElementById('mini-player');
+  const mpPanel = document.getElementById('mp-panel');
+  const mpToggleExpand = document.getElementById('mp-toggle-expand');
+  const mpInfoExpand = document.getElementById('mp-info-expand');
+  const mpExpandArrow = document.getElementById('mp-expand-arrow');
+  const mpMiniCover = document.getElementById('mp-mini-cover');
+  const mpVinylCover = document.getElementById('mp-vinyl-cover');
+  const mpFullCover = document.getElementById('mp-full-cover');
+  const mpMiniTitle = document.getElementById('mp-mini-title');
+  const mpMiniArtist = document.getElementById('mp-mini-artist');
+  const mpTitle = document.getElementById('mp-title');
+  const mpArtist = document.getElementById('mp-artist');
+  const mpMiniPlay = document.getElementById('mp-mini-play');
+  const mpPlay = document.getElementById('mp-play');
+  const mpPrev = document.getElementById('mp-prev');
+  const mpNext = document.getElementById('mp-next');
+  const mpMute = document.getElementById('mp-mute');
+  const mpSeek = document.getElementById('mp-seek');
+  const mpTimeCur = document.getElementById('mp-time-cur');
+  const mpTimeDur = document.getElementById('mp-time-dur');
+  const mpPlaylist = document.getElementById('mp-playlist');
+  const bgAudio = document.getElementById('bg-audio');
+
+  let trackIdx = 0;
+  let userPaused = false;
+  let hasStartedOnce = false;
+  bgAudio.volume = 0.65;
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderPlaylist() {
+    mpPlaylist.innerHTML = '';
+    TRACKS.forEach((t, idx) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mp-track-item' + (idx === trackIdx ? ' is-current' : '');
+      btn.innerHTML = `
+        <img class="mp-track-thumb" src="${t.cover}" alt="" loading="lazy" />
+        <span class="mp-track-info">
+          <span class="mp-track-name">${t.title}</span>
+          <span class="mp-track-artist">${t.artist}</span>
+        </span>
+        <span class="mp-track-state" aria-hidden="true">${idx === trackIdx ? '♪' : ''}</span>
+      `;
+      btn.addEventListener('click', () => loadTrack(idx, true));
+      li.appendChild(btn);
+      mpPlaylist.appendChild(li);
+    });
+  }
+
+  function loadTrack(idx, autoPlay = false) {
+    trackIdx = (idx + TRACKS.length) % TRACKS.length;
+    const t = TRACKS[trackIdx];
+    bgAudio.src = t.src;
+    mpMiniCover.src = t.cover;
+    mpVinylCover.src = t.cover;
+    mpFullCover.src = t.cover;
+    mpMiniTitle.textContent = t.title;
+    mpMiniArtist.textContent = t.artist;
+    mpTitle.textContent = t.title;
+    mpArtist.textContent = t.artist;
+    mpSeek.value = '0';
+    mpTimeCur.textContent = '0:00';
+    mpTimeDur.textContent = '0:00';
+    renderPlaylist();
+
+    if (autoPlay) {
+      playAudio();
+    }
+  }
+
+  function updatePlayUI(playing) {
+    miniPlayer.classList.toggle('is-playing', playing);
+    const icon = playing ? '❚❚' : '▶';
+    mpMiniPlay.textContent = icon;
+    mpPlay.textContent = icon;
+  }
+
+  function playAudio() {
+    hasStartedOnce = true;
+    userPaused = false;
+    bgAudio.play().then(() => {
+      updatePlayUI(true);
+    }).catch(() => {
+      updatePlayUI(false);
+    });
+  }
+
+  function pauseAudio() {
+    userPaused = true;
+    bgAudio.pause();
+    updatePlayUI(false);
+  }
+
+  function togglePlay() {
+    if (bgAudio.paused) {
+      playAudio();
+    } else {
+      pauseAudio();
+    }
+  }
+
+  function setExpanded(expanded) {
+    miniPlayer.classList.toggle('is-expanded', expanded);
+    mpPanel.setAttribute('aria-hidden', String(!expanded));
+    [mpToggleExpand, mpInfoExpand, mpExpandArrow].forEach((el) => {
+      el.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+
+  function toggleExpanded() {
+    setExpanded(!miniPlayer.classList.contains('is-expanded'));
+  }
+
+  [mpToggleExpand, mpInfoExpand, mpExpandArrow].forEach((el) => {
+    el.addEventListener('click', toggleExpanded);
+  });
+
+  mpMiniPlay.addEventListener('click', togglePlay);
+  mpPlay.addEventListener('click', togglePlay);
+  mpPrev.addEventListener('click', () => loadTrack(trackIdx - 1, true));
+  mpNext.addEventListener('click', () => loadTrack(trackIdx + 1, true));
+
+  mpMute.addEventListener('click', () => {
+    bgAudio.muted = !bgAudio.muted;
+    mpMute.textContent = bgAudio.muted ? '🔇' : '🔊';
+  });
+
+  mpSeek.addEventListener('input', () => {
+    if (Number.isFinite(bgAudio.duration) && bgAudio.duration > 0) {
+      bgAudio.currentTime = (Number(mpSeek.value) / 100) * bgAudio.duration;
+    }
+  });
+
+  bgAudio.addEventListener('timeupdate', () => {
+    if (Number.isFinite(bgAudio.duration) && bgAudio.duration > 0) {
+      mpSeek.value = String((bgAudio.currentTime / bgAudio.duration) * 100);
+      mpTimeCur.textContent = formatTime(bgAudio.currentTime);
+      mpTimeDur.textContent = formatTime(bgAudio.duration);
+    }
+  });
+
+  bgAudio.addEventListener('loadedmetadata', () => {
+    mpTimeDur.textContent = formatTime(bgAudio.duration);
+  });
+
+  bgAudio.addEventListener('ended', () => {
+    loadTrack(trackIdx + 1, true);
+  });
+
+  // Iniciar música suavemente cuando el usuario interactúe por primera vez (ej. abrir carta/álbum)
+  [openLetterBtn, enterAlbumBtn].forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!hasStartedOnce && !userPaused && bgAudio.paused) {
+        playAudio();
+      }
+    });
+  });
+
+  loadTrack(0, false);
 })();
