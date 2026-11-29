@@ -1070,9 +1070,226 @@
   requestAnimationFrame(animateParticles);
 
   /* =========================================================
-     8. Mariposas vivas (Morpho principal + pequeñas en palabras)
+     8. Mariposas vivas 3D (Morpho articulada + pequeñas en palabras)
      ========================================================= */
   const butterfliesLayer = document.getElementById('butterflies-layer');
+
+  const BUTTERFLY_PALETTES = {
+    morpho: {
+      deep: '#0b3c9d',
+      mid: '#1677e8',
+      bright: '#5ce1ff',
+      margin: '#141923',
+      sheen: '#b8f5ff',
+      vein: 'rgba(10, 22, 48, 0.52)',
+    },
+    lilac: {
+      deep: '#4b2c82',
+      mid: '#8e6be8',
+      bright: '#c7b8ff',
+      margin: '#231830',
+      sheen: '#f0e6ff',
+      vein: 'rgba(38, 20, 66, 0.48)',
+    },
+    aqua: {
+      deep: '#0d5c6e',
+      mid: '#2bb8c9',
+      bright: '#8af3f5',
+      margin: '#13262b',
+      sheen: '#d4ffff',
+      vein: 'rgba(12, 42, 50, 0.48)',
+    },
+  };
+
+  function buildWingSvg({ side, wingType, uid, pal }) {
+    const isRight = side === 'r';
+    const isFore = wingType === 'f';
+    const flipAttr = isRight ? ' transform="translate(100,0) scale(-1,1)"' : '';
+    const gradId = `${uid}-${side}${wingType}-dg`;
+    const vGradId = `${uid}-${side}${wingType}-vg`;
+    const sheenId = `${uid}-${side}${wingType}-sh`;
+
+    if (isFore) {
+      return `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="95%" y1="75%" x2="10%" y2="12%">
+              <stop offset="0%" stop-color="${pal.deep}" />
+              <stop offset="48%" stop-color="${pal.mid}" />
+              <stop offset="86%" stop-color="${pal.bright}" />
+              <stop offset="100%" stop-color="${pal.mid}" />
+            </linearGradient>
+            <linearGradient id="${sheenId}" x1="15%" y1="10%" x2="88%" y2="82%">
+              <stop offset="0%" stop-color="${pal.sheen}" stop-opacity="0.9" />
+              <stop offset="55%" stop-color="${pal.bright}" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g${flipAttr}>
+            <path d="M 100 72 C 88 44, 58 14, 14 4 C 5 3, 4 14, 9 24 C 6 31, 10 38, 12 45 C 10 53, 14 60, 16 68 C 15 78, 22 88, 36 92 C 62 96, 86 90, 100 84 Z" fill="${pal.margin}" />
+            <path d="M 98 74 C 84 48, 57 22, 20 14 C 15 24, 18 35, 20 46 C 21 56, 23 66, 26 76 C 32 85, 44 88, 62 88 C 78 88, 90 84, 98 82 Z" fill="url(#${gradId})" />
+            <path class="bf-sheen" d="M 94 74 C 80 50, 56 26, 24 18 C 21 28, 24 44, 29 68 C 36 79, 54 84, 94 79 Z" fill="url(#${sheenId})" />
+            <g stroke="${pal.vein}" stroke-width="1.35" fill="none" stroke-linecap="round">
+              <path d="M 98 76 C 75 56, 48 34, 21 16" />
+              <path d="M 98 78 C 72 64, 46 50, 21 38" />
+              <path d="M 98 80 C 72 72, 48 64, 24 58" />
+              <path d="M 98 82 C 74 80, 52 78, 29 75" />
+            </g>
+            <g fill="#f8f4ee" opacity="0.82">
+              <circle cx="11" cy="14" r="1.4" />
+              <circle cx="12" cy="29" r="1.3" />
+              <circle cx="15" cy="46" r="1.3" />
+              <circle cx="18" cy="63" r="1.3" />
+              <circle cx="24" cy="79" r="1.3" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}" x1="92%" y1="18%" x2="18%" y2="85%">
+            <stop offset="0%" stop-color="${pal.deep}" />
+            <stop offset="52%" stop-color="${pal.mid}" />
+            <stop offset="88%" stop-color="${pal.bright}" />
+            <stop offset="100%" stop-color="${pal.deep}" />
+          </linearGradient>
+          <linearGradient id="${sheenId}" x1="20%" y1="18%" x2="88%" y2="85%">
+            <stop offset="0%" stop-color="${pal.sheen}" stop-opacity="0.85" />
+            <stop offset="60%" stop-color="${pal.bright}" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <g${flipAttr}>
+          <path d="M 100 18 C 76 12, 42 18, 20 34 C 11 41, 12 52, 16 61 C 14 70, 20 79, 28 84 C 33 93, 44 97, 56 93 C 74 88, 92 66, 100 36 Z" fill="${pal.margin}" />
+          <path d="M 98 22 C 76 18, 46 24, 27 38 C 22 45, 24 54, 27 62 C 28 70, 33 78, 41 82 C 48 86, 58 86, 70 78 C 84 68, 94 50, 98 34 Z" fill="url(#${gradId})" />
+          <path class="bf-sheen" d="M 94 25 C 74 22, 49 28, 32 41 C 29 50, 33 66, 44 76 C 60 79, 82 64, 94 34 Z" fill="url(#${sheenId})" />
+          <g stroke="${pal.vein}" stroke-width="1.25" fill="none" stroke-linecap="round">
+            <path d="M 98 24 C 74 26, 48 32, 28 40" />
+            <path d="M 98 27 C 74 36, 52 46, 28 58" />
+            <path d="M 98 30 C 78 46, 58 62, 39 78" />
+          </g>
+          <g fill="#f8f4ee" opacity="0.78">
+            <circle cx="17" cy="44" r="1.2" />
+            <circle cx="19" cy="60" r="1.2" />
+            <circle cx="28" cy="77" r="1.2" />
+            <circle cx="44" cy="90" r="1.2" />
+          </g>
+        </g>
+      </svg>
+    `;
+  }
+
+  function buildVentralSvg({ side, wingType, uid }) {
+    const isRight = side === 'r';
+    const isFore = wingType === 'f';
+    const flipAttr = isRight ? ' transform="translate(100,0) scale(-1,1)"' : '';
+    const vGradId = `${uid}-${side}${wingType}-vg`;
+
+    if (isFore) {
+      return `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="${vGradId}" x1="95%" y1="75%" x2="10%" y2="12%">
+              <stop offset="0%" stop-color="#4a352b" />
+              <stop offset="62%" stop-color="#6c5142" />
+              <stop offset="100%" stop-color="#876b5a" />
+            </linearGradient>
+          </defs>
+          <g${flipAttr}>
+            <path d="M 100 72 C 88 44, 58 14, 14 4 C 5 3, 4 14, 9 24 C 6 31, 10 38, 12 45 C 10 53, 14 60, 16 68 C 15 78, 22 88, 36 92 C 62 96, 86 90, 100 84 Z" fill="url(#${vGradId})" stroke="#e8dccb" stroke-width="1.2" />
+            <path d="M 92 74 C 76 50, 50 26, 20 18" stroke="#cbb299" stroke-width="1.4" fill="none" opacity="0.65" />
+            <g transform="translate(46 46)">
+              <circle r="7.5" fill="#d9be94" />
+              <circle r="5.5" fill="#1e1715" />
+              <circle cx="-1.5" cy="-1.5" r="1.6" fill="#fffaf2" />
+            </g>
+            <g transform="translate(56 66)">
+              <circle r="6" fill="#d9be94" />
+              <circle r="4.3" fill="#1e1715" />
+              <circle cx="-1.2" cy="-1.2" r="1.3" fill="#fffaf2" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="${vGradId}" x1="92%" y1="18%" x2="18%" y2="85%">
+            <stop offset="0%" stop-color="#4a352b" />
+            <stop offset="60%" stop-color="#6c5142" />
+            <stop offset="100%" stop-color="#856958" />
+          </linearGradient>
+        </defs>
+        <g${flipAttr}>
+          <path d="M 100 18 C 76 12, 42 18, 20 34 C 11 41, 12 52, 16 61 C 14 70, 20 79, 28 84 C 33 93, 44 97, 56 93 C 74 88, 92 66, 100 36 Z" fill="url(#${vGradId})" stroke="#e8dccb" stroke-width="1.2" />
+          <g transform="translate(54 44)">
+            <circle r="7" fill="#d9be94" />
+            <circle r="5" fill="#1e1715" />
+            <circle cx="-1.3" cy="-1.3" r="1.4" fill="#fffaf2" />
+          </g>
+          <g transform="translate(48 68)">
+            <circle r="6.2" fill="#d9be94" />
+            <circle r="4.4" fill="#1e1715" />
+            <circle cx="-1.2" cy="-1.2" r="1.3" fill="#fffaf2" />
+          </g>
+        </g>
+      </svg>
+    `;
+  }
+
+  function buildBodySvg(uid) {
+    return `
+      <svg viewBox="0 0 40 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="${uid}-body" x1="25%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#3c2a24" />
+            <stop offset="50%" stop-color="#221715" />
+            <stop offset="100%" stop-color="#4d372e" />
+          </linearGradient>
+        </defs>
+        <path d="M 17 20 C 13 11, 8 6, 4 3" stroke="#241916" stroke-width="1.45" fill="none" stroke-linecap="round" />
+        <path d="M 23 20 C 27 11, 32 6, 36 3" stroke="#241916" stroke-width="1.45" fill="none" stroke-linecap="round" />
+        <circle cx="4" cy="3" r="1.4" fill="#241916" />
+        <circle cx="36" cy="3" r="1.4" fill="#241916" />
+        <circle cx="20" cy="24" r="4.8" fill="#1f1513" />
+        <ellipse cx="20" cy="40" rx="5.8" ry="13" fill="url(#${uid}-body)" />
+        <path d="M 20 52 C 23.8 52, 24.4 76, 22.8 96 C 21.8 106, 20.6 111, 20 112 C 19.4 111, 18.2 106, 17.2 96 C 15.6 76, 16.2 52, 20 52 Z" fill="url(#${uid}-body)" />
+        <ellipse cx="18.6" cy="38" rx="1.6" ry="7" fill="rgba(255, 228, 208, 0.22)" />
+        <ellipse cx="19" cy="74" rx="1.1" ry="14" fill="rgba(255, 228, 208, 0.16)" />
+      </svg>
+    `;
+  }
+
+  function buildButterfly3DMarkup(idPrefix, paletteName) {
+    const pal = BUTTERFLY_PALETTES[paletteName] || BUTTERFLY_PALETTES.morpho;
+    return `
+      <div class="bf-shadow"></div>
+      <div class="bf-scene">
+        <div class="bf-wing-pivot bf-wing-lf">
+          <div class="bf-face bf-face-dorsal">${buildWingSvg({ side: 'l', wingType: 'f', uid: idPrefix, pal })}</div>
+          <div class="bf-face bf-face-ventral">${buildVentralSvg({ side: 'l', wingType: 'f', uid: idPrefix })}</div>
+        </div>
+        <div class="bf-wing-pivot bf-wing-lh">
+          <div class="bf-face bf-face-dorsal">${buildWingSvg({ side: 'l', wingType: 'h', uid: idPrefix, pal })}</div>
+          <div class="bf-face bf-face-ventral">${buildVentralSvg({ side: 'l', wingType: 'h', uid: idPrefix })}</div>
+        </div>
+        <div class="bf-wing-pivot bf-wing-rf">
+          <div class="bf-face bf-face-dorsal">${buildWingSvg({ side: 'r', wingType: 'f', uid: idPrefix, pal })}</div>
+          <div class="bf-face bf-face-ventral">${buildVentralSvg({ side: 'r', wingType: 'f', uid: idPrefix })}</div>
+        </div>
+        <div class="bf-wing-pivot bf-wing-rh">
+          <div class="bf-face bf-face-dorsal">${buildWingSvg({ side: 'r', wingType: 'h', uid: idPrefix, pal })}</div>
+          <div class="bf-face bf-face-ventral">${buildVentralSvg({ side: 'r', wingType: 'h', uid: idPrefix })}</div>
+        </div>
+        <div class="bf-body">${buildBodySvg(idPrefix)}</div>
+      </div>
+    `;
+  }
 
   function isElVisible(el) {
     if (!el) return false;
@@ -1114,7 +1331,6 @@
     }
     const pool = boxes.length > 1 ? boxes.filter((b) => b !== prevEl) : boxes;
     const el = pool[Math.floor(Math.random() * pool.length)];
-    // Posarse en bordes aleatorios del recuadro (arriba, esquina izq/der, o costado)
     const edge = Math.floor(Math.random() * 4);
     let nx = 0.5;
     let ny = 0;
@@ -1122,24 +1338,24 @@
     if (edge === 0) {
       nx = 0.12 + Math.random() * 0.76;
       ny = 0;
-      perchAngle = -16 + Math.random() * 32;
+      perchAngle = -24 + Math.random() * 48;
     } else if (edge === 1) {
-      nx = 0.02 + Math.random() * 0.1;
+      nx = 0.02 + Math.random() * 0.08;
       ny = 0.08 + Math.random() * 0.5;
-      perchAngle = -35 + Math.random() * 20;
+      perchAngle = -45 + Math.random() * 24;
     } else if (edge === 2) {
-      nx = 0.88 + Math.random() * 0.1;
+      nx = 0.90 + Math.random() * 0.08;
       ny = 0.08 + Math.random() * 0.5;
-      perchAngle = 15 + Math.random() * 25;
+      perchAngle = 22 + Math.random() * 26;
     } else {
       nx = 0.15 + Math.random() * 0.7;
       ny = 1;
-      perchAngle = -20 + Math.random() * 40;
+      perchAngle = -28 + Math.random() * 56;
     }
 
     const rect = el.getBoundingClientRect();
-    const x = Math.max(36, Math.min(window.innerWidth - 36, rect.left + rect.width * nx));
-    const y = Math.max(36, Math.min(window.innerHeight - 36, rect.top + rect.height * ny));
+    const x = Math.max(40, Math.min(window.innerWidth - 40, rect.left + rect.width * nx));
+    const y = Math.max(40, Math.min(window.innerHeight - 40, rect.top + rect.height * ny));
     return { mode: 'box', el, nx, ny, x, y, perchAngle };
   }
 
@@ -1153,7 +1369,7 @@
         mode: 'fixed',
         x: window.innerWidth * (0.2 + Math.random() * 0.6),
         y: window.innerHeight * (0.2 + Math.random() * 0.5),
-        perchAngle: (Math.random() - 0.5) * 28,
+        perchAngle: (Math.random() - 0.5) * 32,
       };
     }
 
@@ -1187,7 +1403,7 @@
           end,
           x: rect.left + rect.width * (0.25 + Math.random() * 0.5),
           y: rect.top - 5,
-          perchAngle: -24 + Math.random() * 48,
+          perchAngle: -32 + Math.random() * 64,
         };
       }
     }
@@ -1201,7 +1417,7 @@
       ny: 0.1,
       x: r.left + r.width * 0.5,
       y: Math.max(30, r.top),
-      perchAngle: -15 + Math.random() * 30,
+      perchAngle: -20 + Math.random() * 40,
     };
   }
 
@@ -1229,30 +1445,39 @@
     return null;
   }
 
-  function createButterfly({ kind, variantClass = '', startX, startY }) {
+  let butterflyCounter = 0;
+
+  function createButterfly({ kind, paletteName = 'morpho', startX, startY }) {
+    butterflyCounter += 1;
+    const uid = `bf${butterflyCounter}`;
     const el = document.createElement('div');
-    el.className = `butterfly-entity ${kind === 'hero' ? 'butterfly-hero' : `butterfly-small ${variantClass}`} is-flying`;
-    el.innerHTML = `
-      <div class="butterfly-body-rot">
-        <div class="butterfly-wing">
-          <img src="assets/butterflies/morpho-blue.png" alt="" draggable="false" />
-        </div>
-      </div>
-    `;
-    el.style.setProperty('--breathe-dur', `${(3.2 + Math.random() * 2.5).toFixed(2)}s`);
-    el.style.setProperty('--breathe-delay', `${(-Math.random() * 3).toFixed(2)}s`);
+    el.className = `butterfly-entity ${kind === 'hero' ? 'butterfly-hero' : 'butterfly-small'} is-flying`;
+    el.innerHTML = buildButterfly3DMarkup(uid, paletteName);
     butterfliesLayer.appendChild(el);
 
-    const rotEl = el.querySelector('.butterfly-body-rot');
     const b = {
       kind,
       el,
-      rotEl,
+      shadowEl: el.querySelector('.bf-shadow'),
+      sceneEl: el.querySelector('.bf-scene'),
+      lfEl: el.querySelector('.bf-wing-lf'),
+      lhEl: el.querySelector('.bf-wing-lh'),
+      rfEl: el.querySelector('.bf-wing-rf'),
+      rhEl: el.querySelector('.bf-wing-rh'),
+      leftSheens: el.querySelectorAll('.bf-wing-lf .bf-sheen, .bf-wing-lh .bf-sheen'),
+      rightSheens: el.querySelectorAll('.bf-wing-rf .bf-sheen, .bf-wing-rh .bf-sheen'),
       x: startX,
       y: startY,
-      angle: -20,
-      state: 'flying', // 'flying' | 'perched'
+      alt: 18,
+      yaw: -20,
+      pitch: 46,
+      roll: 0,
+      flapPhase: Math.random() * Math.PI * 2,
+      seed: Math.random() * 10,
+      perchRollBias: (Math.random() < 0.5 ? 1 : -1) * (10 + Math.random() * 12),
+      state: 'flying',
       anchor: null,
+      hostTextEl: null,
       flightStart: 0,
       flightDur: 2200,
       p0: { x: startX, y: startY },
@@ -1263,6 +1488,13 @@
       dwellMs: 4500 + Math.random() * 5500,
       lastStartleAt: 0,
     };
+
+    function clearHostHighlight() {
+      if (b.hostTextEl) {
+        b.hostTextEl.classList.remove('has-perched-butterfly');
+        b.hostTextEl = null;
+      }
+    }
 
     function startle(e) {
       if (e) e.stopPropagation();
@@ -1281,6 +1513,7 @@
     });
 
     function flyToNewSpot(fastStartle = false) {
+      clearHostHighlight();
       const prevEl = b.anchor ? b.anchor.el : null;
       const targetAnchor = kind === 'hero' ? pickBoxPerchPoint(prevEl) : pickWordPerchPoint();
       b.targetAnchor = targetAnchor;
@@ -1289,7 +1522,7 @@
       const dx = targetAnchor.x - b.x;
       const dy = targetAnchor.y - b.y;
       const dist = Math.hypot(dx, dy);
-      const spread = Math.max(80, Math.min(240, dist * 0.55));
+      const spread = Math.max(85, Math.min(250, dist * 0.55));
       const perpX = -dy / (dist || 1);
       const perpY = dx / (dist || 1);
       const side = Math.random() < 0.5 ? 1 : -1;
@@ -1321,15 +1554,16 @@
   if (!reducedMotion) {
     butterflies.push(createButterfly({
       kind: 'hero',
+      paletteName: 'morpho',
       startX: window.innerWidth * 0.15,
       startY: window.innerHeight * 0.2,
     }));
 
-    const smallVariants = ['', 'variant-lilac', 'variant-aqua'];
-    smallVariants.forEach((v, i) => {
+    const smallPalettes = ['morpho', 'lilac', 'aqua'];
+    smallPalettes.forEach((palName, i) => {
       const b = createButterfly({
         kind: 'small',
-        variantClass: v,
+        paletteName: palName,
         startX: window.innerWidth * (0.2 + i * 0.25),
         startY: window.innerHeight * (0.15 + i * 0.2),
       });
@@ -1357,8 +1591,16 @@
       };
     }
 
+    let lastNow = performance.now();
+
     function updateButterflies(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+
       butterflies.forEach((b) => {
+        let foreFlap;
+        let hindFlap;
+
         if (b.state === 'flying') {
           const liveTarget = resolveAnchorXY(b.targetAnchor);
           const p3 = liveTarget || { x: b.targetAnchor.x, y: b.targetAnchor.y };
@@ -1366,29 +1608,52 @@
           const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
 
           const pos = cubicBezier(t, b.p0, b.p1, b.p2, p3);
-          const flutter = Math.sin(rawT * Math.PI * 10) * 6 * (1 - rawT * 0.6);
+          const flutter = Math.sin(rawT * Math.PI * 10) * 5 * (1 - rawT * 0.6);
           const nextX = pos.x;
           const nextY = pos.y + flutter;
 
           const vx = nextX - b.x;
           const vy = nextY - b.y;
-          if (Math.hypot(vx, vy) > 0.35) {
-            const targetAngle = (Math.atan2(vy, vx) * 180) / Math.PI + 38;
-            const diff = ((targetAngle - b.angle + 540) % 360) - 180;
-            b.angle += diff * 0.16;
+          let turnRate = 0;
+          if (Math.hypot(vx, vy) > 0.3) {
+            const targetYaw = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
+            const diff = ((targetYaw - b.yaw + 540) % 360) - 180;
+            const step = diff * 0.16;
+            b.yaw += step;
+            turnRate = step;
           }
 
           b.x = nextX;
           b.y = nextY;
+
+          const maxAlt = b.kind === 'hero' ? 36 : 22;
+          b.alt = 2 + maxAlt * Math.sin(Math.PI * rawT);
+
+          const targetPitch = 44 + Math.max(-14, Math.min(16, -vy * 2.2));
+          b.pitch += (targetPitch - b.pitch) * 0.12;
+          const targetRoll = Math.max(-36, Math.min(36, turnRate * 3.2));
+          b.roll += (targetRoll - b.roll) * 0.14;
+
+          b.flapPhase += dt * (b.kind === 'hero' ? 46 : 56);
+          let glideBlend = 0;
+          if (rawT > 0.40 && rawT < 0.66) {
+            glideBlend = Math.sin(((rawT - 0.40) / 0.26) * Math.PI);
+          }
+
+          foreFlap = glideBlend * 24 + (1 - glideBlend) * (12 + 58 * Math.sin(b.flapPhase));
+          hindFlap = glideBlend * 20 + (1 - glideBlend) * (10 + 50 * Math.sin(b.flapPhase - 0.48));
 
           if (rawT >= 1) {
             b.state = 'perched';
             b.anchor = b.targetAnchor;
             b.perchedAt = now;
             b.dwellMs = (b.kind === 'hero' ? 6000 : 5500) + Math.random() * 6500;
-            b.angle = b.anchor.perchAngle || -15;
             b.el.classList.remove('is-flying');
             b.el.classList.add('is-perched');
+            if (b.anchor.mode === 'word' && b.anchor.textNode?.parentElement) {
+              b.hostTextEl = b.anchor.textNode.parentElement;
+              b.hostTextEl.classList.add('has-perched-butterfly');
+            }
           }
         } else {
           const resolved = resolveAnchorXY(b.anchor);
@@ -1396,9 +1661,21 @@
             b.x += (resolved.x - b.x) * 0.25;
             b.y += (resolved.y - b.y) * 0.25;
           } else {
-            // Si la palabra o recuadro salió de pantalla al hacer scroll, vuela a uno visible
             b.flyToNewSpot(false);
           }
+
+          b.alt += (2 - b.alt) * 0.18;
+          const targetYaw = b.anchor?.perchAngle ?? -15;
+          const yawDiff = ((targetYaw - b.yaw + 540) % 360) - 180;
+          b.yaw += yawDiff * 0.1;
+          b.pitch += (50 - b.pitch) * 0.1;
+          const targetRoll = Math.sin(now * 0.0011 + b.seed) * 11 + b.perchRollBias;
+          b.roll += (targetRoll - b.roll) * 0.08;
+
+          const slowWave = Math.sin(now * 0.0016 + b.seed);
+          const pulse = Math.pow(Math.max(0, Math.sin(now * 0.00085 + b.seed * 2)), 3);
+          foreFlap = 26 + slowWave * 9 + pulse * 36;
+          hindFlap = 22 + Math.sin(now * 0.0016 + b.seed - 0.35) * 8 + pulse * 31;
 
           if (now - b.perchedAt > b.dwellMs) {
             b.flyToNewSpot(false);
@@ -1406,7 +1683,20 @@
         }
 
         b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        b.rotEl.style.transform = `rotate(${b.angle.toFixed(1)}deg)`;
+        b.sceneEl.style.transform = `translate3d(0, 0, ${b.alt.toFixed(1)}px) rotateZ(${b.yaw.toFixed(1)}deg) rotateX(${b.pitch.toFixed(1)}deg) rotateY(${b.roll.toFixed(1)}deg)`;
+
+        b.lfEl.style.transform = `rotateY(${foreFlap.toFixed(1)}deg) rotateZ(${(foreFlap * 0.08).toFixed(1)}deg)`;
+        b.lhEl.style.transform = `rotateY(${hindFlap.toFixed(1)}deg) rotateZ(${(-hindFlap * 0.06).toFixed(1)}deg)`;
+        b.rfEl.style.transform = `rotateY(${(-foreFlap).toFixed(1)}deg) rotateZ(${(-foreFlap * 0.08).toFixed(1)}deg)`;
+        b.rhEl.style.transform = `rotateY(${(-hindFlap).toFixed(1)}deg) rotateZ(${(hindFlap * 0.06).toFixed(1)}deg)`;
+
+        const leftSheen = 0.12 + 0.65 * Math.max(0, Math.cos(((foreFlap + b.roll - 18) * Math.PI) / 180));
+        const rightSheen = 0.12 + 0.65 * Math.max(0, Math.cos(((-foreFlap + b.roll + 22) * Math.PI) / 180));
+        b.leftSheens.forEach((s) => { s.style.opacity = leftSheen.toFixed(2); });
+        b.rightSheens.forEach((s) => { s.style.opacity = rightSheen.toFixed(2); });
+
+        b.shadowEl.style.transform = `translate3d(${(b.alt * 0.42).toFixed(1)}px, ${(b.alt * 0.72 + 3).toFixed(1)}px, 0) scale(${(0.55 + b.alt * 0.012).toFixed(2)})`;
+        b.shadowEl.style.opacity = Math.max(0.16, 0.52 - b.alt * 0.008).toFixed(2);
       });
 
       requestAnimationFrame(updateButterflies);
